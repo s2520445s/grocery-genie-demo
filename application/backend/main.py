@@ -1,0 +1,96 @@
+import os
+from datetime import datetime, timedelta
+import jwt
+import asyncio
+
+from dotenv import load_dotenv
+from fastapi import FastAPI, Depends, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy.orm import Session
+from passlib.context import CryptContext
+
+from dependencies import get_db
+from database import SessionLocal
+from models import User
+from schemas import SignInResponse, UserCreate, UserResponse, UserSignIn
+
+from services.geocode import geocode_address
+from services.yelp import router as yelp_router
+from services.locations import router as location_router
+from services.addresses import router as address_router
+
+app = FastAPI()
+
+# API endpoints includes
+app.include_router(location_router)
+app.include_router(yelp_router)
+app.include_router(address_router)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+load_dotenv()
+SECRET_KEY = os.getenv("SECRET_KEY")
+ALGORITHM = "HS256"
+
+pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+
+def create_access_token(data: dict, expires_delta: timedelta = timedelta(hours=1)):
+    to_encode = data.copy()
+    expire = datetime.utcnow() + expires_delta
+    to_encode.update({"exp": expire})
+    encoded_jwt = jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
+    return encoded_jwt
+
+@app.post("/api/signup")
+def signup(user: UserCreate, db: Session = Depends(get_db)):
+    existing_user = db.query(User).filter(User.email == user.email).first()
+    if existing_user:
+        raise HTTPException(status_code=400, detail="Email already registered")
+    
+    hashed_password = pwd_context.hash(user.password)
+    username = f"{user.firstName} {user.lastName}"
+
+    # Create the user
+    new_user = User(
+        username=username,
+        email=user.email,
+        password_hash=hashed_password
+    )
+    db.add(new_user)
+    db.commit()
+    db.refresh(new_user)
+
+
+    # new_location.user_id = new_user.user_id
+    # db.commit()
+
+    return {"message": "User created successfully", "user_id": new_user.user_id}
+
+
+@app.post("/api/signin")
+def signin(user: UserSignIn, db: Session = Depends(get_db)):
+    db_user = db.query(User).filter(User.email == user.email).first()
+
+
+    if not db_user:
+        raise HTTPException(status_code=400, detail="Invalid credentials")
+
+    if not pwd_context.verify(user.password, db_user.password_hash):
+        raise HTTPException(status_code=400, detail="Invalid credentials")
+
+    access_token = create_access_token(data={"sub": db_user.email})
+
+    user_response = UserResponse(
+        userid=db_user.user_id,
+        username=db_user.username,
+        email=db_user.email,
+        account_creation_date=db_user.account_creation_date
+    )
+
+    return SignInResponse(token=access_token, user=user_response)

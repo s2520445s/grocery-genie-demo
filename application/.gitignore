@@ -1,0 +1,11 @@
+# Virtual env
+venv/
+__pycache__/
+*.pyc
+
+# Secrets
+.env
+
+# Node (if you're keeping frontend stuff here too)
+node_modules/
+
