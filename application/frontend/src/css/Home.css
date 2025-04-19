@@ -1,0 +1,23 @@
+.custom-btn-green {
+    background-color: rgb(12, 137, 12) !important;
+    color: white;
+    border: none;
+  }
+  
+  .custom-btn-green:hover {
+    background-color: rgb(12, 137, 12) !important;
+    color: white;
+  }
+  
+  .custom-btn-white {
+    background-color: white;
+    color: rgb(12, 137, 12) !important;
+    border: 2px solid rgb(12, 137, 12) !important;
+  }
+  
+  .custom-btn-white:hover {
+    background-color: #e9f6f1;
+    color: rgb(0, 100, 0) !important;
+    border-color: rgb(0, 100, 0) !important;
+  }
+  
