@@ -2,6 +2,8 @@ import React, { useState, useRef, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 
 function Navbar() {
+    // for invalid inputs
+    const sampleZipcodes = ['94132', '10001', '60614', '30301', '75201'];
     const [zipcode, setZipcode] = useState('');
     const [stores, setStores] = useState([]);
     const [isSearching, setIsSearching] = useState(false);
@@ -13,14 +15,14 @@ function Navbar() {
 
     const handleSearch = async () => {
         console.log("handleSearch called with zipcode:", zipcode);
-        
+    
         if (!isValidZip(zipcode)) {
-            setError("Please enter a valid 5-digit ZIP code.");
+            setError(`It’s an invalid input. Here are 5 sample ZIP codes you can try: ${sampleZipcodes.join(', ')}`);
             setStores([]);
             setShowDropdown(false);
             return;
         }
-
+    
         setError('');
         setIsSearching(true);
         try {
