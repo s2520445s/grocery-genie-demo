@@ -18,13 +18,15 @@ from services.geocode import geocode_address
 from services.yelp import router as yelp_router
 from services.locations import router as location_router
 from services.addresses import router as address_router
+from mockServices.navBarStoreSearch import router as nav_bar_router
 
 app = FastAPI()
 
 # API endpoints includes
-app.include_router(location_router)
-app.include_router(yelp_router)
-app.include_router(address_router)
+#app.include_router(location_router)
+#app.include_router(yelp_router)
+#app.include_router(address_router)
+app.include_router(nav_bar_router)
 
 app.add_middleware(
     CORSMiddleware,
