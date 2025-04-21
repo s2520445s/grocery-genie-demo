@@ -79,12 +79,12 @@ export default function SignUpPage() {
       if(response.token)
       {
         console.log("SIGNED IN XD!");
-        navigate("/lists/dashboard")
+        navigate("/dashboard")
       }
 
 
       setRegistered(true);
-      setTimeout(() => navigate("/lists/dashboard"), 1200);
+      setTimeout(() => navigate("/dashboard"), 1200);
     } catch (error) {
       console.error("Registration error:", error);
       if (error.message.includes("<!DOCTYPE html>")) {
