@@ -151,7 +151,7 @@ export default function AddressesPage() {
           </div>
         </div>
       )}
-      <button className="btn btn-success position-fixed" style={{bottom: "20px", right: "20px", zIndex: 1000 }} onClick={() => navigate("/")}>Next</button>
+      <button className="btn btn-success position-fixed" style={{bottom: "20px", right: "20px", zIndex: 1000 }} onClick={() => navigate("/signup")}>Next</button>
     </div>
   );
 }
