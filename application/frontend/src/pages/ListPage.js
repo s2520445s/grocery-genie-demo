@@ -1,7 +1,28 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 
 export default function ListPage() {
+
+  const token = localStorage.getItem('jwtToken');
+  const [buttonValue,setButtonValue] = useState("Save & Next");
+  useEffect(() => {
+    const token = localStorage.getItem('jwtToken');
+    if (token) {
+      setButtonValue("Save");
+    } else {
+      setButtonValue("Save & Next");
+    }
+  }, []);
+
+  const handleNextOrSave = () => {
+    const token = localStorage.getItem('jwtToken');
+    if (!token) {
+      navigate('/address');
+    } else {
+      navigate('/dashboard');
+    }
+  };
+
   const navigate = useNavigate();
   const [value, setValue] = useState(50);
   const [lists, setLists] = useState([
@@ -334,7 +355,7 @@ export default function ListPage() {
           </div>
         </div>
       </div>
-      <button className="btn btn-success position-fixed" style={{bottom: "20px", right: "20px", zIndex: 1000 }} onClick={() => navigate("/address")}>Save & Next</button>
+      <button className="btn btn-success position-fixed" style={{bottom: "20px", right: "20px", zIndex: 1000 }} onClick={handleNextOrSave}>{buttonValue}</button>
     </div>
   );
 }

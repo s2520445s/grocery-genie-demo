@@ -1,8 +1,30 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import AddressMap from "../assets/AddressMap.PNG";
 
 export default function AddressesPage() {
+  
+  const [buttonValue,setButtonValue] = useState("Sign Up");
+  const token = localStorage.getItem("jwtToken");
+  useEffect(() => {
+    const token = localStorage.getItem('jwtToken');
+    if (token) {
+      setButtonValue("Save");
+    } else {
+      setButtonValue("Sign Up");
+    }
+  }, []);
+
+  const handleNextOrSave = () => {
+    if (!token) {
+      navigate('/signup');
+    }
+    else
+    {
+      navigate('/dashboard');
+    }
+  }
+  
   const navigate = useNavigate();
 
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
@@ -147,7 +169,7 @@ export default function AddressesPage() {
             </ul>
             <p className="fw-semibold mt-3" style={{fontSize: "1.2rem"}}>Take Advantage of these Great Features by Signing Up Below!</p>
           </div>
-          <button className="btn btn-success w-100" onClick={() => navigate("/signup")}>Sign Up</button>
+          <button className="btn btn-success w-100" onClick={handleNextOrSave}>{buttonValue}</button>
         </div>
       </div>
 

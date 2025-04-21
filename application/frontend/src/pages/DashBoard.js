@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Modal from 'react-bootstrap/Modal';
 import Button from 'react-bootstrap/Button';
@@ -9,6 +9,18 @@ import userIcon from '../assets/user.png';
 
 export default function DashboardPage() {
   const navigate = useNavigate();
+
+  const handleSignOut = () => {
+    localStorage.removeItem('jwtToken');
+    navigate('/login');
+  }
+
+  useEffect(() => {
+    const token = localStorage.getItem('jwtToken');
+    if (!token) {
+      navigate('/');
+    }
+  }, [navigate]);
 
   const [lists, setLists] = useState([
     { id: 1, name: "List 1", completed: false },
@@ -71,6 +83,9 @@ export default function DashboardPage() {
           <span className="fw-semibold me-2">GroceryGenieUser</span>
           <img src={userIcon} alt="Profile" className="rounded-circle" style={{ width: '40px', height: '40px' }} />
         </div>
+        <button className='btn btn-success'onClick={handleSignOut}>
+          Sign Out
+        </button>
       </div>
 
       {/* Stats */}

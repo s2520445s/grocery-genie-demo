@@ -28,9 +28,10 @@ export default function SignInPage() {
         throw new Error("Sign-in failed");
       }
 
-      localStorage.setItem("lastSignIn", Date.now().toString());
-      window.dispatchEvent(new Event("storage"));
-      navigate("/");
+      // localStorage.setItem("lastSignIn", Date.now().toString());
+      // window.dispatchEvent(new Event("storage"));
+      localStorage.setItem("jwtToken", response.token);
+      navigate("/dashboard");
     } catch (error) {
       console.error("Sign-in error:", error);
       setError(error.message || "Sign-in failed");

@@ -75,11 +75,16 @@ export default function SignUpPage() {
         throw new Error(result.error || "Registration failed");
       }
 
-      localStorage.setItem("lastSignIn", new Date().toISOString());
-      window.dispatchEvent(new Event("storage"));
+      localStorage.setItem("jwtToken", response.token);
+      if(response.token)
+      {
+        console.log("SIGNED IN XD!");
+        navigate("/lists/dashboard")
+      }
+
 
       setRegistered(true);
-      setTimeout(() => navigate("/lists/demo"), 1200);
+      setTimeout(() => navigate("/lists/dashboard"), 1200);
     } catch (error) {
       console.error("Registration error:", error);
       if (error.message.includes("<!DOCTYPE html>")) {
@@ -91,6 +96,8 @@ export default function SignUpPage() {
       setRegistering(false);
     }
   };
+
+
 
   return (
     <>
