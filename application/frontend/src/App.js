@@ -2,7 +2,7 @@
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import Navbar from "./components/Navbar";
 import Home from "./pages/Home";
-// import AboutUS from "./pages/AboutUs";
+import AboutUS from "./pages/AboutUs";
 import SignInPage from './pages/SignInPage';
 import SignUpPage from './pages/SignUpPage';
 import FeaturesPage from './pages/FeaturesPage';
@@ -21,7 +21,7 @@ function App() {
           <Route path="/signup" element={<SignUpPage />} /> 
           <Route path="/features" element={<FeaturesPage />} />
           <Route path="/address" element={<AddressPage />} />
-          {/* <Route path="/aboutus" element={<AboutUS />} /> */}
+          <Route path="/aboutus" element={<AboutUS />} />
           <Route path="/list" element={<ListPage />} />
         </Routes>
         </Router>
