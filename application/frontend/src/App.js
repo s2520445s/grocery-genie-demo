@@ -8,6 +8,7 @@ import SignUpPage from './pages/SignUpPage';
 import FeaturesPage from './pages/FeaturesPage';
 import AddressPage from './pages/AddressPage';
 import ListPage from './pages/ListPage';
+import ContactPage from './pages/Contact';
 
 function App() {
   return (
@@ -23,6 +24,7 @@ function App() {
           <Route path="/address" element={<AddressPage />} />
           <Route path="/aboutus" element={<AboutUS />} />
           <Route path="/list" element={<ListPage />} />
+          <Route path="/contact" element={<ContactPage />} />
         </Routes>
         </Router>
       </header>

@@ -49,7 +49,7 @@ export default function SignUpPage() {
       setError("Passwords must contain atleast one uppercase letter.");
       return;
     }
-    if (specialChars.test(password) === false)
+    else if (specialChars.test(password) === false)
     {
       setRegistering(false); 
       setError("Passwords must contain atleast one special character");
