@@ -4,6 +4,7 @@ import Navbar from "./components/Navbar";
 import Home from "./pages/Home";
 import SignInPage from './pages/SignInPage';
 import SignUpPage from './pages/SignUpPage';
+import FeaturesPage from './pages/FeaturesPage';
 
 function App() {
   return (
@@ -15,6 +16,7 @@ function App() {
           <Route path="/" element={<Home />} />
           <Route path="/login" element={<SignInPage />} />
           <Route path="/signup" element={<SignUpPage />} /> 
+          <Route path="/features" element={<FeaturesPage />} />
         </Routes>
         </Router>
       </header>

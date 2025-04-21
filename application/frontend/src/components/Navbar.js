@@ -17,7 +17,8 @@ function Navbar() {
                 <Link className="nav-link active" to="/">Home</Link>
                 </li>
                 <li className="nav-item">
-                <a className="nav-link" href="/">Features</a>
+                <Link className="nav-link" to="/features">Features</Link>
+
                 </li>
                 <li className="nav-item">
                 <a className="nav-link" href="/">Contact</a>
