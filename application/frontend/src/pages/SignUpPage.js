@@ -30,6 +30,13 @@ export default function SignUpPage() {
       return;
     }
 
+    // if (password.length < 8)
+    // {
+    //   setRegistering(false); 
+    //   setError("Passwords must be 8 characters long with one capital and one special character");
+    //   return;
+    // }
+
     try {
       const response = await fetch("http://127.0.0.1:8000/api/signup", {
         method: "POST",
