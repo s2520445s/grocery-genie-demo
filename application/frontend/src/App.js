@@ -9,6 +9,8 @@ import FeaturesPage from './pages/FeaturesPage';
 import AddressPage from './pages/AddressPage';
 import ListPage from './pages/ListPage';
 import ContactPage from './pages/Contact';
+import DashBoard from './pages/DashBoard';
+
 
 function App() {
   return (
@@ -24,7 +26,11 @@ function App() {
           <Route path="/address" element={<AddressPage />} />
           <Route path="/aboutus" element={<AboutUS />} />
           <Route path="/list" element={<ListPage />} />
+<<<<<<< HEAD
           <Route path="/contact" element={<ContactPage />} />
+=======
+          <Route path="/dashboard" element={<DashBoard/>}/>
+>>>>>>> abcd2259 (Dahsboard)
         </Routes>
         </Router>
       </header>
