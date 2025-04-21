@@ -1,8 +1,63 @@
-import './Navbar.css';
+import React, { useState, useRef, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 
-
 function Navbar() {
+    // for invalid inputs
+    const sampleZipcodes = ['94132', '10001', '60614', '30301', '75201'];
+    const [zipcode, setZipcode] = useState('');
+    const [stores, setStores] = useState([]);
+    const [isSearching, setIsSearching] = useState(false);
+    const [showDropdown, setShowDropdown] = useState(false);
+    const [error, setError] = useState('');  
+    const dropdownRef = useRef(null);
+
+    const isValidZip = (zip) => /^\d{5}$/.test(zip); 
+
+    const handleSearch = async () => {
+        console.log("handleSearch called with zipcode:", zipcode);
+    
+        if (!isValidZip(zipcode)) {
+            setError(`It’s an invalid input. Here are 5 sample ZIP codes you can try: ${sampleZipcodes.join(', ')}`);
+            setStores([]);
+            setShowDropdown(false);
+            return;
+        }
+    
+        setError('');
+        setIsSearching(true);
+        try {
+            const response = await fetch('http://localhost:8000/api/storeSearch');
+            if (!response.ok) {
+                throw new Error('Network response was not ok');
+            }
+            const data = await response.json();
+            console.log('Fetched stores:', data);
+            const sortedStores = data.sort((a, b) => b.rating - a.rating);
+            setStores(sortedStores);
+            setShowDropdown(true);
+        } catch (error) {
+            console.error('Error fetching stores:', error);
+            setStores([]);
+            setShowDropdown(false);
+            setError("Failed to fetch stores. Please try again.");
+        }
+        setIsSearching(false);
+    };
+
+    // Hide dropdown when clicking outside
+    useEffect(() => {
+        function handleClickOutside(event) {
+            if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+                setShowDropdown(false);
+            }
+        }
+
+        document.addEventListener("mousedown", handleClickOutside);
+        return () => {
+            document.removeEventListener("mousedown", handleClickOutside);
+        };
+    }, []);
+
     return (
         <nav className="navbar navbar-expand-lg bg-body-tertiary custom-navbar">
         <div className="container-fluid">
@@ -35,6 +90,6 @@ function Navbar() {
         </div>
         </nav> 
     );
-  }
-  
-  export default Navbar;
+}
+
+export default Navbar;
