@@ -1,10 +1,12 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import AddressMap from "../assets/AddressMap.PNG";
 
 export default function AddressesPage() {
   const navigate = useNavigate();
 
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [editingAddressId, setEditingAddressId] = useState(null);
   const [newAddress, setNewAddress] = useState({
     name: "",
     address: "",
@@ -31,7 +33,16 @@ export default function AddressesPage() {
     e.preventDefault();
     if (!newAddress.address.trim()) return;
 
-    const isFirst = addresses.length === 0;
+    if (editingAddressId !== null) {
+      setAddresses((prev) =>
+        prev.map((addr) =>
+          addr.id === editingAddressId ? { ...addr, ...newAddress } : addr
+        )
+      );
+      setEditingAddressId(null);
+    } 
+    else {
+      const isFirst = addresses.length === 0;
 
     const newEntry = {
       ...newAddress,
@@ -44,6 +55,8 @@ export default function AddressesPage() {
       : [...addresses.map((a) => ({ ...a, isDefault: false })), newEntry];
 
     setAddresses(updated);
+  }
+
     setNewAddress({
       name: "",
       address: "",
@@ -64,36 +77,78 @@ export default function AddressesPage() {
     setAddresses((prev) => prev.filter((a) => a.id !== id));
   };
 
+  const handleEditAddress = (address) => {
+    setEditingAddressId(address.id);
+    setNewAddress({
+      name: address.name,
+      address: address.address,
+      city: address.city,
+      state: address.state,
+      zip: address.zip,
+      type: address.type,
+    });
+    setIsAddModalOpen(true);
+  };
+
   return (
     <div className="container py-4">
+      <h2>Addresses</h2>
+      
+      <div className="row mb-4">
+      <div className="col-12 text-center">
+        <img src={AddressMap} alt="Map" className="img-fluid rounded-3" style={{maxHeight: "300px", width: "100%", objectFit: "cover"}}/>
+      </div>
+      </div>
 
-      <div className="d-flex justify-content-between align-items-center mb-3">
-        <h2>Addresses</h2>
-        <button className="btn btn-success" onClick={() => setIsAddModalOpen(true)}>+ Add Address</button>
+      <div className="row mb-3">
+        <div className="col-md-8 offset-md-4 text-end">
+          <button className="btn btn-success" onClick={() => setIsAddModalOpen(true)}>+ Add Address</button>
+        </div>
       </div>
 
       <div className="row">
-        {addresses.map((address) => (
-          <div className="col-md-6 col-lg-4 mb-4" key={address.id}>
-            <div className="card h-100">
-              <div className="card-body">
-                <h5 className="card-title">
-                  {address.name}{" "}
-                  {address.isDefault && (<span className="badge bg-success ms-2">Default</span>)}
-                </h5>
-                <p className="card-text">
-                  {address.address}
-                  <br />
-                  {address.city}, {address.state} {address.zip}
-                </p>
-                <div className="d-flex justify-content-between mt-3">
-                  <button className="btn btn-outline-success btn-sm" onClick={() => handleSetDefault(address.id)}>Set as Default</button>
-                  <button className="btn btn-outline-danger btn-sm" onClick={() => handleDeleteAddress(address.id)}>Delete</button>
+        <div className="col-md-8" style={{marginTop: "-47px"}}>
+          <div className="row">
+            {addresses.map((address) => (
+              <div className="col-md-6 col-lg-4 mb-4" key={address.id}>
+                <div className="card h-100">
+                  <div className="card-body shadow-sm">
+                    <h5 className="card-title">
+                      {address.name}{" "}
+                      {address.isDefault && (<span className="badge bg-success ms-2">Default</span>)}
+                    </h5>
+                    <p className="card-text">
+                      {address.address}
+                      <br />
+                      {address.city}, {address.state} {address.zip}
+                    </p>
+                    <div className="d-flex justify-content-between mt-3">
+                      <div className="btn-group">
+                        <button className="btn btn-outline-success btn-sm" onClick={() => handleSetDefault(address.id)}>Set as Default</button>
+                        <button className="btn btn-outline-secondary btn-sm" onClick={() => handleEditAddress(address)}>Edit</button>
+                      </div>
+                      <button className="btn btn-outline-danger btn-sm" onClick={() => handleDeleteAddress(address.id)}>Delete</button>
+                    </div>
+                  </div>
                 </div>
               </div>
-            </div>
+            ))}
           </div>
-        ))}
+        </div>
+
+        <div className="col-md-4">
+          <div className="card shadow-sm p-4 mb-3">
+            <h3 className="mb-4" style={{fontSize: "1.7rem"}}>Want to save all your lists?</h3>
+            <ul className="list-unstyled" style={{fontSize: "1.2rem"}}>
+              <li className="mb-2">✔️ Share your Lists</li>
+              <li className="mb-2">✔️ Compare Stores</li>
+              <li className="mb-2">✔️ Use Location-Based Reminders</li>
+              <li className="mb-2">✔️ Use AI Generation to Create Lists for you</li>
+            </ul>
+            <p className="fw-semibold mt-3" style={{fontSize: "1.2rem"}}>Take Advantage of these Great Features by Signing Up Below!</p>
+          </div>
+          <button className="btn btn-success w-100" onClick={() => navigate("/signup")}>Sign Up</button>
+        </div>
       </div>
 
       {isAddModalOpen && (
@@ -101,15 +156,24 @@ export default function AddressesPage() {
           <div className="modal-dialog">
             <form className="modal-content" onSubmit={handleAddAddress}>
               <div className="modal-header">
-                <h5 className="modal-title">Add Address</h5>
-                <button type="button" className="btn-close" onClick={() => setIsAddModalOpen(false)}></button>
+                <h5 className="modal-title">{editingAddressId ? "Edit Address" : "Add Address"}</h5>
+                <button type="button" className="btn-close" onClick={() => {setIsAddModalOpen(false); setEditingAddressId(null); 
+                setNewAddress({
+                    name: "",
+                    address: "",
+                    city: "",
+                    state: "",
+                    zip: "",
+                    type: "home",
+                  });
+                }}></button>
               </div>
               <div className="modal-body">
                 <input
                   className="form-control mb-2"
                   placeholder="Address Name"
                   value={newAddress.name}
-                  onChange={(e) => setNewAddress({ ...newAddress, name: e.target.value })}/>
+                  onChange={(e) => setNewAddress({...newAddress, name: e.target.value})}/>
                 <input
                   className="form-control mb-2"
                   placeholder="Street Address"
@@ -144,14 +208,22 @@ export default function AddressesPage() {
                 </select>
               </div>
               <div className="modal-footer">
-                <button type="button" className="btn btn-outline-secondary" onClick={() => setIsAddModalOpen(false)}>Cancel</button>
-                <button type="submit" className="btn btn-success">Save Address</button>
+                <button type="button" className="btn btn-outline-secondary" onClick={() => {setIsAddModalOpen(false); setEditingAddressId(null);
+                setNewAddress({
+                  name: "",
+                  address: "",
+                  city: "",
+                  state: "",
+                  zip: "",
+                  type: "home",
+                  });
+                }}>Cancel</button>
+                <button type="submit" className="btn btn-success">{editingAddressId ? "Update Address" : "Save Address"}</button>
               </div>
             </form>
           </div>
         </div>
       )}
-      <button className="btn btn-success position-fixed" style={{bottom: "20px", right: "20px", zIndex: 1000 }} onClick={() => navigate("/signup")}>Next</button>
     </div>
   );
 }
