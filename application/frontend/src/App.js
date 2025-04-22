@@ -27,7 +27,7 @@ function App() {
           <Route path="/aboutus" element={<AboutUS />} />
           <Route path="/list" element={<ListPage />} />
           <Route path="/dashboard" element={<DashBoard/>}/>
-          <Route path="/contact" element={<DashBoard />}/>
+          <Route path="/contact" element={<ContactPage />}/>
         </Routes>
         </Router>
       </header>
