@@ -118,7 +118,7 @@ export default function AddressesPage() {
       
       <div className="row mb-4">
       <div className="col-12 text-center">
-        <img src={AddressMap} alt="Map" className="img-fluid rounded-3" style={{maxHeight: "300px", width: "100%", objectFit: "cover"}}/>
+        <img src={AddressMap} alt="Map" className="img-fluid rounded-3" style={{maxHeight: "300px", width: "100%", objectFit: "cover", boxShadow: "0 4px 12px rgba(0, 0, 0, 0.2)"}}/>
       </div>
       </div>
 
@@ -159,15 +159,15 @@ export default function AddressesPage() {
         </div>
 
         <div className="col-md-4">
-          <div className="card shadow-sm p-4 mb-3">
-            <h3 className="mb-4" style={{fontSize: "1.7rem"}}>Want to save all your lists?</h3>
-            <ul className="list-unstyled" style={{fontSize: "1.2rem"}}>
+          <div className="card shadow-sm p-4 mb-3" style={{ padding: "0.5rem" }}>
+            <h3 className="mb-4" style={{fontSize: "1.2rem", lineHeight: "1rem"}}>Want to save all your lists?</h3>
+            <ul className="list-unstyled" style={{fontSize: "1.0rem", lineHeight: "1rem"}}>
               <li className="mb-2">✔️ Share your Lists</li>
               <li className="mb-2">✔️ Compare Stores</li>
               <li className="mb-2">✔️ Use Location-Based Reminders</li>
               <li className="mb-2">✔️ Use AI Generation to Create Lists for you</li>
             </ul>
-            <p className="fw-semibold mt-3" style={{fontSize: "1.2rem"}}>Take Advantage of these Great Features by Signing Up Below!</p>
+            <p className="fw-semibold mt-3" style={{fontSize: "1.0rem"}}>Take Advantage of these Great Features by Signing Up Below!</p>
           </div>
           <button className="btn btn-success w-100" onClick={handleNextOrSave}>{buttonValue}</button>
         </div>
