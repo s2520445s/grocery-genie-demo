@@ -1,7 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Modal from 'react-bootstrap/Modal';
 import Button from 'react-bootstrap/Button';
+import jsPDF from 'jspdf';
 
 import exportIcon from '../assets/export.png';
 import editIcon from '../assets/edit.png';
@@ -9,18 +10,8 @@ import userIcon from '../assets/user.png';
 
 export default function DashboardPage() {
   const navigate = useNavigate();
-
-  const handleSignOut = () => {
-    localStorage.removeItem('jwtToken');
-    navigate('/login');
-  }
-
-  useEffect(() => {
-    const token = localStorage.getItem('jwtToken');
-    if (!token) {
-      navigate('/');
-    }
-  }, [navigate]);
+  const fileInputRef = useRef(null);
+  const cameraInputRef = useRef(null);
 
   const [lists, setLists] = useState([
     { id: 1, name: "List 1", completed: false },
@@ -34,13 +25,23 @@ export default function DashboardPage() {
   const [shareTarget, setShareTarget] = useState('');
   const [selectedListName, setSelectedListName] = useState('');
   const [showExportModal, setShowExportModal] = useState(false);
+  const [showPhotoModal, setShowPhotoModal] = useState(false);
+
+  useEffect(() => {
+    const token = localStorage.getItem('jwtToken');
+    if (!token) navigate('/');
+  }, [navigate]);
+
+  const handleSignOut = () => {
+    localStorage.removeItem('jwtToken');
+    navigate('/login');
+  };
 
   const handleSave = () => {
     const updatedLists = lists.map(list =>
       selected[list.id] ? { ...list, completed: true } : list
     );
     setLists(updatedLists);
-
     const newActivities = Object.keys(selected)
       .filter(id => selected[id])
       .map(id => ({
@@ -59,21 +60,70 @@ export default function DashboardPage() {
 
   const confirmShare = () => {
     if (!shareTarget.trim()) return;
-    setActivityLog([
-      ...activityLog,
-      {
-        date: new Date().toISOString().slice(0, 10),
-        action: 'Shared',
-        details: `"${selectedListName}" with ${shareTarget}`
-      }
-    ]);
+    setActivityLog([...activityLog, {
+      date: new Date().toISOString().slice(0, 10),
+      action: 'Shared',
+      details: `"${selectedListName}" with ${shareTarget}`
+    }]);
     alert(`Shared "${selectedListName}" with ${shareTarget}`);
     setShareTarget('');
     setShowModal(false);
   };
 
+  const handleExport = (type) => {
+    const selectedIds = Object.keys(selected).filter(id => selected[id]);
+    const selectedLists = selectedIds.map(id => lists.find(l => l.id === parseInt(id)));
+
+    if (selectedLists.length === 0) {
+      alert("Please select at least one list to export.");
+      return;
+    }
+
+    if (type === 'CSV') {
+      const csv = selectedLists.map(list => `${list.name}`).join("\n");
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "lists.csv";
+      link.click();
+      URL.revokeObjectURL(url);
+    }
+
+    if (type === 'PDF') {
+      const doc = new jsPDF();
+      doc.text("Exported Lists", 10, 10);
+      selectedLists.forEach((list, i) => {
+        doc.text(`${i + 1}. ${list.name}`, 10, 20 + i * 10);
+      });
+      doc.save("lists.pdf");
+    }
+
+    if (type === 'Print') {
+      const printWindow = window.open('', '', 'height=400,width=600');
+      printWindow.document.write('<html><head><title>Print List</title></head><body>');
+      printWindow.document.write('<h3>Selected Lists</h3><ul>');
+      selectedLists.forEach(list => {
+        printWindow.document.write(`<li>${list.name}</li>`);
+      });
+      printWindow.document.write('</ul></body></html>');
+      printWindow.document.close();
+      printWindow.print();
+    }
+
+    setShowExportModal(false);
+  };
+
   const completedCount = lists.filter(l => l.completed).length;
   const totalSpending = (completedCount * 66.39).toFixed(2);
+
+  const openFileLibrary = () => {
+    fileInputRef.current.click();
+  };
+
+  const openCamera = () => {
+    cameraInputRef.current.click();
+  };
 
   return (
     <div className="container py-5">
@@ -83,18 +133,16 @@ export default function DashboardPage() {
           <span className="fw-semibold me-2">GroceryGenieUser</span>
           <img src={userIcon} alt="Profile" className="rounded-circle" style={{ width: '40px', height: '40px' }} />
         </div>
-        <button className='btn btn-success'onClick={handleSignOut}>
-          Sign Out
-        </button>
+        <button className="btn btn-success" onClick={handleSignOut}>Sign Out</button>
       </div>
 
-      {/* Stats */}
+      {/* Top Stats */}
       <div className="row mb-4">
         <div className="col-md-3">
-          <div className="card text-center border-primary shadow-sm">
+          <div className="card text-center border-success shadow-sm">
             <div className="card-body">
               <h6 className="text-muted">Completed Lists</h6>
-              <h3 className="text-primary">{completedCount}</h3>
+              <h3 className="text-success">{completedCount}</h3>
             </div>
           </div>
         </div>
@@ -108,66 +156,45 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      {/* Content Cards */}
+      {/* Main Content */}
       <div className="row g-4">
         {/* My Lists */}
         <div className="col-md-6">
-          <div className="card h-100">
+          <div className="card border-success h-100">
             <div className="card-body">
               <div className="d-flex justify-content-between align-items-center mb-2">
                 <h4>My Lists</h4>
-                <img
-                  src={exportIcon}
-                  alt="Export"
-                  style={{ width: '25px', height: '25px', cursor: 'pointer' }}
-                  onClick={() => setShowExportModal(true)}
-                />
+                <img src={exportIcon} alt="Export" style={{ width: '25px', height: '25px', cursor: 'pointer' }} onClick={() => setShowExportModal(true)} />
               </div>
               <p>View and manage your saved lists.</p>
               {lists.filter(l => !l.completed).map(list => (
                 <div key={list.id} className="d-flex justify-content-between align-items-center border rounded p-2 mb-2">
                   <div className="d-flex align-items-center">
-                    <input
-                      type="checkbox"
-                      className="form-check-input me-2"
-                      checked={selected[list.id] || false}
-                      onChange={(e) => setSelected({ ...selected, [list.id]: e.target.checked })}
-                    />
+                    <input type="checkbox" className="form-check-input me-2" checked={selected[list.id] || false} onChange={(e) => setSelected({ ...selected, [list.id]: e.target.checked })} />
                     {list.name}
                   </div>
                   <button className="btn btn-outline-secondary btn-sm" onClick={() => handleShareClick(list.name)}>Share</button>
                 </div>
               ))}
               <div className="text-end mt-3 d-flex justify-content-end align-items-center gap-2">
-                <img
-                  src={editIcon}
-                  alt="Edit"
-                  style={{ width: '35px', height: '35px', cursor: 'pointer' }}
-                  onClick={() => navigate('/list')}
-                />
+                <img src={editIcon} alt="Edit" style={{ width: '35px', height: '35px', cursor: 'pointer' }} onClick={() => navigate('/list')} />
                 <button className="btn btn-success" onClick={handleSave}>Save</button>
               </div>
             </div>
           </div>
         </div>
 
-        {/* List Analytics */}
+        {/* Analytics */}
         <div className="col-md-6">
-          <div className="card h-100">
+          <div className="card border-success h-100">
             <div className="card-body">
               <h4>List Analytics</h4>
               <p>Track your list completions and activity history below.</p>
               <table className="table">
-                <thead>
-                  <tr><th>Date</th><th>Action</th><th>Details</th></tr>
-                </thead>
+                <thead><tr><th>Date</th><th>Action</th><th>Details</th></tr></thead>
                 <tbody>
                   {activityLog.map((log, i) => (
-                    <tr key={i}>
-                      <td>{log.date}</td>
-                      <td>{log.action}</td>
-                      <td>{log.details}</td>
-                    </tr>
+                    <tr key={i}><td>{log.date}</td><td>{log.action}</td><td>{log.details}</td></tr>
                   ))}
                 </tbody>
               </table>
@@ -176,13 +203,13 @@ export default function DashboardPage() {
         </div>
 
         {/* Smart List Assistant */}
-        <div className="col-md-6">
-          <div className="card h-100">
+        <div className="col-md-8">
+          <div className="card border-success h-100">
             <div className="card-body">
-              <h4 className="card-title">Smart List Assistant</h4>
+              <h4>Smart List Assistant</h4>
               <p>Use AI to generate your list quickly.</p>
               <div className="mb-2">
-                <button className="btn btn-outline-success btn-sm w-100">Generate from Photo</button>
+                <button className="btn btn-outline-success btn-sm w-100" onClick={() => setShowPhotoModal(true)}>Generate from Photo</button>
                 <p className="text-muted small">Use a photo of your fridge or receipt to generate a list.</p>
               </div>
               <div>
@@ -194,17 +221,12 @@ export default function DashboardPage() {
         </div>
 
         {/* Address Card */}
-        <div className="col-md-6">
-          <div className="card h-100">
+        <div className="col-md-4">
+          <div className="card border-success h-100">
             <div className="card-body text-center">
               <div className="d-flex justify-content-between align-items-center mb-2">
                 <h5 className="card-title mb-0">Saved Address</h5>
-                <img
-                  src={editIcon}
-                  alt="Edit Address"
-                  style={{ width: '35px', height: '35px', cursor: 'pointer' }}
-                  onClick={() => navigate('/address')}
-                />
+                <img src={editIcon} alt="Edit Address" style={{ width: '35px', height: '35px', cursor: 'pointer' }} onClick={() => navigate('/address')} />
               </div>
               <p className="text-muted mb-0">123 Main St</p>
               <p className="text-muted mb-0">San Francisco, CA 94105</p>
@@ -217,12 +239,7 @@ export default function DashboardPage() {
       <Modal show={showModal} onHide={() => setShowModal(false)} centered>
         <Modal.Header closeButton><Modal.Title>Share "{selectedListName}"</Modal.Title></Modal.Header>
         <Modal.Body>
-          <input
-            className="form-control"
-            placeholder="Enter email or phone number"
-            value={shareTarget}
-            onChange={(e) => setShareTarget(e.target.value)}
-          />
+          <input className="form-control" placeholder="Enter email or phone number" value={shareTarget} onChange={(e) => setShareTarget(e.target.value)} />
         </Modal.Body>
         <Modal.Footer>
           <Button variant="secondary" onClick={() => setShowModal(false)}>Cancel</Button>
@@ -235,9 +252,23 @@ export default function DashboardPage() {
         <Modal.Header closeButton><Modal.Title>Export List</Modal.Title></Modal.Header>
         <Modal.Body>
           <div className="d-grid gap-2">
-            <Button variant="outline-success" onClick={() => alert("Print selected")}>Print</Button>
-            <Button variant="outline-success" onClick={() => alert("PDF export")}>Export as PDF</Button>
-            <Button variant="outline-success" onClick={() => alert("CSV export")}>Export as CSV</Button>
+            <Button variant="outline-success" onClick={() => handleExport("Print")}>Print</Button>
+            <Button variant="outline-success" onClick={() => handleExport("PDF")}>Export as PDF</Button>
+            <Button variant="outline-success" onClick={() => handleExport("CSV")}>Export as CSV</Button>
+          </div>
+        </Modal.Body>
+      </Modal>
+
+      {/* Photo Modal */}
+      <Modal show={showPhotoModal} onHide={() => setShowPhotoModal(false)} centered>
+        <Modal.Header closeButton><Modal.Title>Select Photo Source</Modal.Title></Modal.Header>
+        <Modal.Body>
+          <div className="d-grid gap-2">
+            <input type="file" accept="image/*" capture="environment" style={{ display: 'none' }} ref={cameraInputRef} onChange={() => alert("Camera file selected")} />
+            <input type="file" accept="image/*" style={{ display: 'none' }} ref={fileInputRef} onChange={() => alert("Library file selected")} />
+            <Button variant="outline-success" onClick={openCamera}>Use Camera</Button>
+            <Button variant="outline-success" onClick={openFileLibrary}>Choose from Library</Button>
+            <Button variant="outline-secondary" onClick={() => setShowPhotoModal(false)}>Cancel</Button>
           </div>
         </Modal.Body>
       </Modal>
