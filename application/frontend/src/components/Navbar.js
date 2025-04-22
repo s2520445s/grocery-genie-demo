@@ -59,36 +59,74 @@ function Navbar() {
     }, []);
 
     return (
-        <nav className="navbar navbar-expand-lg bg-body-tertiary custom-navbar">
-        <div className="container-fluid">
-            <a className="navbar-brand " href="/">GroceryGenie</a>
-            <button className="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
-            <span className="navbar-toggler-icon"></span>
-            </button>
-            <div className="collapse navbar-collapse" id="navbarSupportedContent">
-            <ul className="navbar-nav me-auto mb-2 mb-lg-0">
-                <li className="nav-item">
-                {/* <a className="nav-link active" aria-current="page" href="/">Home</a> */}
-                <Link className="nav-link active " to="/">Home</Link>
-                </li>
-                <li className="nav-item">
-                <Link className="nav-link" to="/features">Features</Link>
+        <div>
+            <nav className="navbar navbar-expand-lg bg-body-tertiary custom-navbar">
+                <div className="container-fluid">
+                    <a className="navbar-brand" href="/">GroceryGenie</a>
+                    <button className="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+                        <span className="navbar-toggler-icon"></span>
+                    </button>
+                    <div className="collapse navbar-collapse" id="navbarSupportedContent">
+                        <ul className="navbar-nav me-auto mb-2 mb-lg-0">
+                            <li className="nav-item">
+                                <Link className="nav-link active" to="/">Home</Link>
+                            </li>
+                            <li className="nav-item">
+                                <Link className="nav-link" to="/features">Features</Link>
+                            </li>
+                            <li className="nav-item">
+                                <a className="nav-link" href="/contact">Contact</a>
+                            </li>
+                            <li className="nav-item">
+                                <a className="nav-link" href="/aboutus">About Us</a>
+                            </li>
+                        </ul>
+                        <div className="d-flex position-relative">
+                            <input
+                                className="form-control me-2"
+                                type="search"
+                                placeholder="Enter ZIP Code"
+                                value={zipcode}
+                                onChange={(e) => {
+                                    setZipcode(e.target.value);
+                                    setError('');
+                                }}
+                                maxLength="5"
+                            />
+                            <button className="btn btn-outline-success" onClick={handleSearch} type="button">
+                                Search
+                            </button>
+                            
+                            {showDropdown && stores.length > 0 && (
+                                <div ref={dropdownRef} className="position-absolute top-100 start-0 mt-1 w-100 bg-white border rounded shadow-sm" style={{ maxHeight: '150px', overflowY: 'auto' }}>
+                                    {stores.map((store, index) => (
+                                        <div key={index} className="p-2 hover-bg-light border-bottom">
+                                            {store.storeName}
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            </nav>
 
-                </li>
-                <li className="nav-item">
-                <a className="nav-link" href="/contact">Contact</a>
-                </li>
-                <li className="nav-item">
-                <a className="nav-link" href="/aboutus">About Us</a>
-                </li>
-            </ul>
-            <form className="d-flex" role="search">
-                <input className="form-control me-2" type="search" placeholder="Search" aria-label="Search" />
-                <button className="btn btn-outline-success" type="submit">Search</button>
-            </form>
-            </div>
+            {isSearching && (
+                <div className="text-center mt-3">
+                    <div className="spinner-border text-primary" role="status">
+                        <span className="visually-hidden">Searching for stores...</span>
+                    </div>
+                </div>
+            )}
+
+            {error && (
+                <div className="container mt-3">
+                    <div className="alert alert-danger" role="alert">
+                        {error}
+                    </div>
+                </div>
+            )}
         </div>
-        </nav> 
     );
 }
 
