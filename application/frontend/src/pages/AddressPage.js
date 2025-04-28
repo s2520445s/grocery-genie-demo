@@ -70,7 +70,7 @@ export default function AddressesPage() {
     const stateInput = newAddress.state.trim();
     const stateInputUpper = stateInput.toUpperCase();
 
-    if (!/^\d+\s[A-Za-z\s.'-]+$/.test(newAddress.address)) {
+    if (!/^\d+\s[A-Za-z\s.'-]+$/.test(newAddress.address) || newAddress.address.split(" ").length < 3) {
       errs.street = "Please enter a valid Street Name. Example: 123 Main St";
     } 
 

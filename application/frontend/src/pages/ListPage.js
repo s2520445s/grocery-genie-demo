@@ -1,10 +1,18 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { Modal, Button, Form } from "react-bootstrap";
 
 export default function ListPage() {
-
   const token = localStorage.getItem('jwtToken');
-  const [buttonValue,setButtonValue] = useState("Save & Next");
+  const [buttonValue, setButtonValue] = useState("Save & Next");
+  const [showItemModal, setShowItemModal] = useState(false);
+  const [newItem, setNewItem] = useState({
+    category: "",
+    name: "",
+    quantity: "",
+    priority: "3" // Default to low priority
+  });
+  
   useEffect(() => {
     const token = localStorage.getItem('jwtToken');
     if (token) {
@@ -24,338 +32,351 @@ export default function ListPage() {
   };
 
   const navigate = useNavigate();
-  const [value, setValue] = useState(50);
   const [lists, setLists] = useState([
     {
-      name: "List One",
-      items: [{ category: "", name: "", quantity: "" }],
-      reminders: { radius: "", priority: "", notifications: "", expiryDate: "" },
+      name: "Groceries",
+      items: [],
+      reminders: { 
+        radius: "500", 
+        notificationsPerDay: "1",
+        expiryDate: "" 
+      },
       isEditing: false,
-    },
-    {
-      name: "List Two",
-      items: [{ category: "", name: "", quantity: "" }],
-      reminders: { radius: "", priority: "", notifications: "", expiryDate: "" },
-      isEditing: false,
-    },
-    {
-      name: "List Three",
-      items: [{ category: "", name: "", quantity: "" }],
-      reminders: { radius: "", priority: "", notifications: "", expiryDate: "" },
-      isEditing: false,
-    },
+    }
   ]);
 
   const [selectedIndex, setSelectedIndex] = useState(0);
-  const [editedName, setEditedName] = useState("");
 
-  const handleItemChange = (index, field, value) => {
-    const updatedLists = [...lists];
-    updatedLists[selectedIndex].items[index][field] = value;
-    setLists(updatedLists);
-  };
-
-  const resetReminders = () => {
-    const updatedLists = [...lists];
-    updatedLists[selectedIndex].reminders = {
-      radius: "500", 
-      email: "",
-      frequency: "",
-    };
-    setLists(updatedLists);
-  };
-  
-
-  const handleReminderChange = (field, value) => {
-    const updatedLists = [...lists];
-    updatedLists[selectedIndex].reminders[field] = value;
-    setLists(updatedLists);
-  };
-
+  // Handler for adding a new item
   const handleAddItem = () => {
     const updatedLists = [...lists];
     updatedLists[selectedIndex].items.push({
-      category: "",
-      name: "",
-      quantity: "",
+      ...newItem,
+      id: Date.now() // Add unique ID
     });
+    setLists(updatedLists);
+    setNewItem({ category: "", name: "", quantity: "", priority: "3" });
+    setShowItemModal(false);
+  };
+
+  // Handler for removing an item
+  const handleRemoveItem = (itemId) => {
+    const updatedLists = [...lists];
+    updatedLists[selectedIndex].items = updatedLists[selectedIndex].items.filter(
+      item => item.id !== itemId
+    );
     setLists(updatedLists);
   };
 
-  const handleRemoveItem = (itemIndex) => {
-    const updatedLists = [...lists];
-    if (lists[selectedIndex].items.length > 1) {
-      updatedLists[selectedIndex].items.splice(itemIndex, 1);
-      setLists(updatedLists);
-    }
-  };
-
-  const handleRemoveList = (itemIndex) => {
-    if (lists.length > 1) {
-      const updatedLists = [...lists];
-      updatedLists.splice(itemIndex, 1);
-
-      const newSelectedIndex =
-        selectedIndex === itemIndex
-          ? 0
-          : selectedIndex > itemIndex
-          ? selectedIndex - 1
-          : selectedIndex;
-
-      setLists(updatedLists);
-      setSelectedIndex(newSelectedIndex);
-    }
-  };
-
+  // Handler for adding a new list
   const handleAddList = () => {
     const newList = {
       name: `List ${lists.length + 1}`,
-      items: [{ category: "", name: "", quantity: "" }],
-      reminders: { radius: "", email: "", frequency: "" },
+      items: [],
+      reminders: { 
+        radius: "500", 
+        notificationsPerDay: "1",
+        expiryDate: "" 
+      },
       isEditing: false,
     };
     setLists([...lists, newList]);
+    setSelectedIndex(lists.length); // Select the new list
   };
 
-  const toggleEdit = (index) => {
-    const updatedLists = lists.map((list, i) =>
-      i === index ? { ...list, isEditing: true } : list
-    );
-    setEditedName(lists[index].name);
-    setLists(updatedLists);
-  };
-
-  const saveEdit = (index) => {
-    const updatedLists = [...lists];
-    updatedLists[index].name = editedName;
-    updatedLists[index].isEditing = false;
-    setLists(updatedLists);
-  };
-
+  // Handler for selecting a list
   const handleSelectList = (index) => {
     setSelectedIndex(index);
-    if (lists[index].items.length === 0) {
-      const updatedLists = [...lists];
-      updatedLists[index].items.push({ category: "", name: "", quantity: "" });
+  };
+
+  // Handler for removing a list
+  const handleRemoveList = (index) => {
+    if (lists.length > 1) {
+      const updatedLists = lists.filter((_, i) => i !== index);
       setLists(updatedLists);
+      
+      // Adjust selected index if needed
+      if (selectedIndex === index) {
+        setSelectedIndex(0);
+      } else if (selectedIndex > index) {
+        setSelectedIndex(selectedIndex - 1);
+      }
     }
+  };
+
+  // Handler for editing list name
+  const toggleEdit = (index) => {
+    const updatedLists = lists.map((list, i) => ({
+      ...list,
+      isEditing: i === index
+    }));
+    setLists(updatedLists);
+  };
+
+  // Handler for saving edited list name
+  const saveEdit = (index, newName) => {
+    const updatedLists = [...lists];
+    updatedLists[index].name = newName;
+    updatedLists[index].isEditing = false;
+    setLists(updatedLists);
   };
 
   return (
     <div className="container-fluid mt-4">
       <div className="row">
         {/* Left Column - Lists */}
-        <div className="col-3">
-          <h5>Lists</h5>
-          {lists.map((list, index) => (
-            <div
-              key={index}
-              className={`card mb-2 ${
-                index === selectedIndex ? "border-primary" : ""
-              }`}
-              style={{ cursor: "pointer" }}
+        <div className="col-md-3">
+          <div className="d-flex justify-content-between align-items-center mb-3">
+            <h5>Your Lists</h5>
+            <button 
+              className="btn btn-sm btn-success"
+              onClick={handleAddList}
             >
-              <div className="card-body d-flex justify-content-between align-items-center py-2 pe-5">
-                <div
-                  onClick={() => handleSelectList(index)}
-                  className="flex-grow-1"
-                >
+              + New List
+            </button>
+          </div>
+          
+          <div className="list-group btn-success">
+            {lists.map((list, index) => (
+              <div
+                key={index}
+                className={`list-group-item list-group-item-action ${
+                  index === selectedIndex ? "bg-success text-white" : ""
+                }`}
+                onClick={() => handleSelectList(index)}
+              >
+                <div className="btn-success d-flex justify-content-between align-items-center">
                   {list.isEditing ? (
                     <input
                       type="text"
-                      className="form-control"
-                      value={editedName}
-                      onChange={(e) => setEditedName(e.target.value)}
+                      className="form-control form-control-sm"
+                      defaultValue={list.name}
+                      onBlur={(e) => saveEdit(index, e.target.value)}
                       onClick={(e) => e.stopPropagation()}
                     />
                   ) : (
-                    list.name
+                    <span onClick={() => handleSelectList(index)}>
+                      {list.name}
+                    </span>
                   )}
+                  <button 
+                    className="btn btn-sm btn-outline-danger"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleRemoveList(index);
+                    }}
+                  >
+                    ×
+                  </button>
                 </div>
-                {list.isEditing ? (
-                  <button
-                    className="btn btn-sm btn-success ms-2"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      saveEdit(index);
-                    }}
-                  >
-                    Save
-                  </button>
-                ) : (
-                  <button
-                    className="btn btn-sm btn-outline-secondary ms-2"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      toggleEdit(index);
-                    }}
-                  >
-                    Edit
-                  </button>
-                )}
-                <button
-                  className="btn btn-sm position-absolute top-0 end-0 m-2"
-                  onClick={() => handleRemoveList(index)}
-                >
-                  🗑
-                </button>
               </div>
-            </div>
-          ))}
-          <button className="btn btn-success mt-3 w-100" onClick={handleAddList}>
-            + Add List
-          </button>
+            ))}
+          </div>
         </div>
 
-
-
-{/* ------------------------------------------------------------------------------------------- */}
-
-
-
-
-
-
-
-
-        {/* Middle Column - Items */}
-        <div className="col-5">
-          <h5>Items</h5>
-          <div className="card p-3">
-            {lists[selectedIndex].items.map((item, index) => (
-              <div key={index} className="mb-3 border p-2 rounded position-relative">
-                <div className="input-group mb-2">
-                  <select
-                    className="form-select"
-                    value={item.category}
-                    onChange={(e) =>
-                      handleItemChange(index, "category", e.target.value)
-                    }
-                  >
-                    <option value="">Choose Category</option>
-                    <option value="Dairy">Dairy</option>
-                    <option value="Fruits">Fruits</option>
-                    <option value="Vegetables">Vegetables</option>
-                    <option value="Bread & Bakery">Bread & Bakery</option>
-                    <option value="Grains & Pasta">Grains & Pasta</option>
-                    <option value="Beans & Lentils">Beans & Lentils</option>
-                    <option value="Beverages">Beverages</option>
-                    <option value="Other">Other</option>
-                  </select>
+        {/* Main Content Area */}
+        <div className="col-md-9">
+          <div className="card">
+            <div className="card-header d-flex justify-content-between align-items-center">
+              <h5 className="mb-0">{lists[selectedIndex].name}</h5>
+              <button 
+                className="btn btn-success"
+                onClick={() => setShowItemModal(true)}
+              >
+                + Add Item
+              </button>
+            </div>
+            
+            <div className="card-body">
+              {lists[selectedIndex].items.length === 0 ? (
+                <div className="text-center py-5">
+                  <i className="bi bi-cart-x fs-1 text-muted"></i>
+                  <h5 className="mt-3">No items in this list</h5>
+                  <p className="text-muted">Click "Add Item" to get started</p>
                 </div>
+              ) : (
+                <div className="table-responsive">
+                  <table className="table">
+                    <thead>
+                      <tr>
+                        <th>Priority</th>
+                        <th>Category</th>
+                        <th>Item</th>
+                        <th>Quantity</th>
+                        <th>Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {lists[selectedIndex].items
+                        .sort((a, b) => a.priority - b.priority)
+                        .map((item) => (
+                          <tr key={item.id}>
+                            <td>
+                              <span className={`badge ${
+                                item.priority === "1" ? "bg-danger" :
+                                item.priority === "2" ? "bg-warning" : "bg-info"
+                              }`}>
+                                {item.priority === "1" ? "High" :
+                                 item.priority === "2" ? "Medium" : "Low"}
+                              </span>
+                            </td>
+                            <td>{item.category || "-"}</td>
+                            <td>{item.name}</td>
+                            <td>{item.quantity || "-"}</td>
+                            <td>
+                              <button 
+                                className="btn btn-sm btn-outline-danger"
+                                onClick={() => handleRemoveItem(item.id)}
+                              >
+                                Remove
+                              </button>
+                            </td>
+                          </tr>
+                        ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Reminders Section */}
+          <div className="card mt-4">
+            <div className="card-header">
+              <h5 className="mb-0">Reminder Settings</h5>
+            </div>
+            <div className="card-body">
+              <div className="mb-3">
+                <label className="form-label">Notification Radius (feet)</label>
                 <input
-                  type="text"
-                  className="form-control mb-2"
-                  placeholder="Item Name"
-                  value={item.name}
-                  onChange={(e) =>
-                    handleItemChange(index, "name", e.target.value)
-                  }
+                  type="range"
+                  className="form-range"
+                  min="100"
+                  max="5000"
+                  step="100"
+                  value={lists[selectedIndex].reminders.radius}
+                  onChange={(e) => {
+                    const updatedLists = [...lists];
+                    updatedLists[selectedIndex].reminders.radius = e.target.value;
+                    setLists(updatedLists);
+                  }}
                 />
+                <div className="text-center">
+                  {lists[selectedIndex].reminders.radius} ft
+                </div>
+              </div>
+
+              <div className="mb-3">
+                <label className="form-label">Notifications Per Day</label>
                 <input
                   type="number"
                   className="form-control"
-                  placeholder="Item Quantity"
-                  value={item.quantity}
-                  onChange={(e) =>
-                    handleItemChange(index, "quantity", e.target.value)
-                  }
+                  min="1"
+                  max="10"
+                  value={lists[selectedIndex].reminders.notificationsPerDay}
+                  onChange={(e) => {
+                    const updatedLists = [...lists];
+                    updatedLists[selectedIndex].reminders.notificationsPerDay = e.target.value;
+                    setLists(updatedLists);
+                  }}
                 />
-                <button
-                  className="btn btn-sm position-absolute top-0 end-0 m-2"
-                  onClick={() => handleRemoveItem(index)}
-                >
-                  🗑
-                </button>
               </div>
-            ))}
-            <button className="btn btn-success mt-2 w-100" onClick={handleAddItem}>
-              + Add Item
-            </button>
-          </div>
-        </div>
 
-
-
-
-
-{/* ------------------------------------------------------------------------------------------- */}
-
-
-
-
-
-        {/* Right Column - Reminders */}
-        <div className="col-4">
-          <h5>Reminders</h5>
-          <p>(All values are optional)</p>
-          <div className="card p-3">
-            <div className="mb-3">
-              <label className="form-label">Radius (Default: 500ft)</label>
-              <input
-                type="range"
-                className="form-range"
-                min="100"
-                max="5000"
-                step="100"
-                value={lists[selectedIndex].reminders.radius || 500}
-                onChange={(e) => handleReminderChange("radius", e.target.value)}
-              />
-              <small>{lists[selectedIndex].reminders.radius || 500} ft</small>
+              <div className="mb-3">
+                <label className="form-label">Expiry Date</label>
+                <input
+                  type="date"
+                  className="form-control"
+                  value={lists[selectedIndex].reminders.expiryDate}
+                  onChange={(e) => {
+                    const updatedLists = [...lists];
+                    updatedLists[selectedIndex].reminders.expiryDate = e.target.value;
+                    setLists(updatedLists);
+                  }}
+                />
+              </div>
             </div>
-
-            <div className="mb-3">
-              <label className="form-label">
-                Priority of the List (Low Number = High Priority)
-              </label>
-              <select
-                className="form-select"
-                value={lists[selectedIndex].reminders.priority || ""}
-                onChange={(e) => handleReminderChange("priority", e.target.value)}
-              >
-                <option value="">Choose Priority</option>
-                <option value="1">Priority 1</option>
-                <option value="2">Priority 2</option>
-                <option value="3">Priority 3</option>
-              </select>
-            </div>
-
-            <div className="mb-3">
-              <label className="form-label">Notifications per Day</label>
-              <input
-                type="number"
-                className="form-control"
-                min="1"
-                max="10"
-                value={lists[selectedIndex].reminders.notificationsPerDay || ""}
-                onChange={(e) =>
-                  handleReminderChange("notificationsPerDay", e.target.value)
-                }
-              />
-            </div>
-
-            <div className="mb-3">
-              <label className="form-label">List Expiry Date</label>
-              <input
-                type="date"
-                className="form-control"
-                value={lists[selectedIndex].reminders.expiryDate || ""}
-                onChange={(e) =>
-                  handleReminderChange("expiryDate", e.target.value)
-                }
-              />
-            </div>
-            <button
-            className="btn btn-success w-100 mt-3"
-            onClick={() => resetReminders()}
-            >
-            Reset Reminders
-            </button>
-
           </div>
         </div>
       </div>
-      <button className="btn btn-success position-fixed" style={{bottom: "20px", right: "20px", zIndex: 1000 }} onClick={handleNextOrSave}>{buttonValue}</button>
+
+      {/* Add Item Modal */}
+      <Modal show={showItemModal} onHide={() => setShowItemModal(false)}>
+        <Modal.Header closeButton>
+          <Modal.Title>Add New Item</Modal.Title>
+        </Modal.Header>
+        <Modal.Body>
+          <Form>
+            <Form.Group className="mb-3">
+              <Form.Label>Category</Form.Label>
+              <Form.Select 
+                value={newItem.category}
+                onChange={(e) => setNewItem({...newItem, category: e.target.value})}
+              >
+                <option value="">Choose Category</option>
+                <option value="Dairy">Dairy</option>
+                <option value="Fruits">Fruits</option>
+                <option value="Vegetables">Vegetables</option>
+                <option value="Bread & Bakery">Bread & Bakery</option>
+                <option value="Meat">Meat</option>
+                <option value="Frozen">Frozen</option>
+                <option value="Canned Goods">Canned Goods</option>
+                <option value="Dry Goods">Dry Goods</option>
+                <option value="Other">Other</option>
+              </Form.Select>
+            </Form.Group>
+
+            <Form.Group className="mb-3">
+              <Form.Label>Item Name</Form.Label>
+              <Form.Control
+                type="text"
+                placeholder="Enter item name"
+                value={newItem.name}
+                onChange={(e) => setNewItem({...newItem, name: e.target.value})}
+              />
+            </Form.Group>
+
+            <Form.Group className="mb-3">
+              <Form.Label>Quantity</Form.Label>
+              <Form.Control
+                type="text"
+                placeholder="Enter quantity (e.g., 2 lbs, 1 dozen)"
+                value={newItem.quantity}
+                onChange={(e) => setNewItem({...newItem, quantity: e.target.value})}
+              />
+            </Form.Group>
+
+            <Form.Group className="mb-3">
+              <Form.Label>Priority</Form.Label>
+              <Form.Select 
+                value={newItem.priority}
+                onChange={(e) => setNewItem({...newItem, priority: e.target.value})}
+              >
+                <option value="1">High Priority</option>
+                <option value="2">Medium Priority</option>
+                <option value="3">Low Priority</option>
+              </Form.Select>
+            </Form.Group>
+          </Form>
+        </Modal.Body>
+        <Modal.Footer>
+          <Button variant="secondary" onClick={() => setShowItemModal(false)}>
+            Cancel
+          </Button>
+          <Button variant="success" onClick={handleAddItem}>
+            Add Item
+          </Button>
+        </Modal.Footer>
+      </Modal>
+
+      {/* Save Button */}
+      <button 
+        className="btn btn-success position-fixed bottom-0 end-0 m-3"
+        style={{ zIndex: 1000 }}
+        onClick={handleNextOrSave}
+      >
+        {buttonValue}
+      </button>
     </div>
   );
 }

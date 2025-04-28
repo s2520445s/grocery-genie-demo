@@ -59,7 +59,7 @@ export default function SignUpPage() {
     try {
       const response = await fetch("http://127.0.0.1:8000/api/signup", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/jon" },
         body: JSON.stringify({ firstName, lastName, email, password }),
       });
 
@@ -160,6 +160,11 @@ export default function SignUpPage() {
                   placeholder="Confirm Password"
                   required
                 />
+              </div>
+              <div className="mb-3">
+                <p className="text-danger small mt-1 mb-0 opacity-70">
+                  Passwords must be 8 characters long with one uppercase, one lowercase, and one special character
+                </p>
               </div>
               <div className="mb-3">
                 <input

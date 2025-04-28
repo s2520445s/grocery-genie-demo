@@ -81,6 +81,9 @@ function Navbar() {
                                 <a className="nav-link" href="/aboutus">About Us</a>
                             </li>
                         </ul>
+                        <ul className="navbar-nav">
+                                <a className="nav-link me-3" href="/login">Sign In</a>
+                        </ul>
                         <div className="d-flex position-relative">
                             <input
                                 className="form-control me-2"
