@@ -2,8 +2,22 @@ import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import AddressMap from "../assets/AddressMap.PNG";
 
+const validStates = {
+  "AL": "Alabama", "AK": "Alaska", "AZ": "Arizona", "AR": "Arkansas", "CA": "California",
+  "CO": "Colorado", "CT": "Connecticut", "DE": "Delaware", "FL": "Florida", "GA": "Georgia",
+  "HI": "Hawaii", "ID": "Idaho", "IL": "Illinois", "IN": "Indiana", "IA": "Iowa",
+  "KS": "Kansas", "KY": "Kentucky", "LA": "Louisiana", "ME": "Maine", "MD": "Maryland",
+  "MA": "Massachusetts", "MI": "Michigan", "MN": "Minnesota", "MS": "Mississippi", "MO": "Missouri",
+  "MT": "Montana", "NE": "Nebraska", "NV": "Nevada", "NH": "New Hampshire", "NJ": "New Jersey",
+  "NM": "New Mexico", "NY": "New York", "NC": "North Carolina", "ND": "North Dakota", "OH": "Ohio",
+  "OK": "Oklahoma", "OR": "Oregon", "PA": "Pennsylvania", "RI": "Rhode Island", "SC": "South Carolina",
+  "SD": "South Dakota", "TN": "Tennessee", "TX": "Texas", "UT": "Utah", "VT": "Vermont",
+  "VA": "Virginia", "WA": "Washington", "WV": "West Virginia", "WI": "Wisconsin", "WY": "Wyoming"
+};
+
 export default function AddressesPage() {
   
+  const [errors, setErrors] = useState({});
   const [buttonValue,setButtonValue] = useState("Sign Up");
   const token = localStorage.getItem("jwtToken");
   useEffect(() => {
@@ -51,16 +65,39 @@ export default function AddressesPage() {
     },
   ]);
 
+  const validateInputs = () => {
+    const errs = {};
+    const stateInput = newAddress.state.trim();
+    const stateInputUpper = stateInput.toUpperCase();
+
+    if (!/^\d+\s[A-Za-z\s.'-]+$/.test(newAddress.address)) {
+      errs.street = "Please enter a valid Street Name. Example: 123 Main St";
+    } 
+
+    if (!/^[A-Za-z\s]+$/.test(newAddress.city)) {
+      errs.city = "Please enter a valid City. Example: San Francisco";
+    }
+    
+    if (!(validStates[stateInputUpper] || Object.values(validStates).some(name => name.toLowerCase() === stateInput.toLowerCase()))) {
+      errs.state = "Please enter a valid U.S. State. Example: CA or California";
+    }
+
+    if (!/^\d{5}$/.test(newAddress.zip)) {
+      errs.zip = "Please enter a valid Zip Code. Example: 94105";
+    }
+
+    setErrors(errs);
+    return Object.keys(errs).length === 0;
+  };
+
   const handleAddAddress = (e) => {
     e.preventDefault();
+    if (!validateInputs()) return;
+
     if (!newAddress.address.trim()) return;
 
     if (editingAddressId !== null) {
-      setAddresses((prev) =>
-        prev.map((addr) =>
-          addr.id === editingAddressId ? { ...addr, ...newAddress } : addr
-        )
-      );
+      setAddresses((prev) => prev.map((addr) => addr.id === editingAddressId ? { ...addr, ...newAddress } : addr));
       setEditingAddressId(null);
     } 
     else {
@@ -88,6 +125,7 @@ export default function AddressesPage() {
       type: "home",
     });
     setIsAddModalOpen(false);
+    setErrors({});
   };
 
   const handleSetDefault = (id) => {
@@ -188,6 +226,7 @@ export default function AddressesPage() {
                     zip: "",
                     type: "home",
                   });
+                  setErrors({});
                 }}></button>
               </div>
               <div className="modal-body">
@@ -202,24 +241,28 @@ export default function AddressesPage() {
                   required
                   value={newAddress.address}
                   onChange={(e) => setNewAddress({...newAddress, address: e.target.value})}/>
+                  {errors.street && <div className="text-danger small">{errors.street}</div>}
                 <input
                   className="form-control mb-2"
                   placeholder="City"
                   required
                   value={newAddress.city}
                   onChange={(e) => setNewAddress({...newAddress, city: e.target.value})}/>
+                  {errors.city && <div className="text-danger small">{errors.city}</div>}
                 <input
                   className="form-control mb-2"
                   placeholder="State"
                   required
                   value={newAddress.state}
                   onChange={(e) => setNewAddress({...newAddress, state: e.target.value})}/>
+                  {errors.state && <div className="text-danger small">{errors.state}</div>}
                 <input
                   className="form-control mb-2"
                   placeholder="Zip"
                   required
                   value={newAddress.zip}
                   onChange={(e) => setNewAddress({...newAddress, zip: e.target.value})}/>
+                  {errors.zip && <div className="text-danger small">{errors.zip}</div>}
                 <select
                   className="form-select"
                   value={newAddress.type}
@@ -239,6 +282,7 @@ export default function AddressesPage() {
                   zip: "",
                   type: "home",
                   });
+                  setErrors({});
                 }}>Cancel</button>
                 <button type="submit" className="btn btn-success">{editingAddressId ? "Update Address" : "Save Address"}</button>
               </div>
