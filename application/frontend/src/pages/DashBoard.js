@@ -7,6 +7,7 @@ import jsPDF from 'jspdf';
 import exportIcon from '../assets/export.png';
 import editIcon from '../assets/edit.png';
 import userIcon from '../assets/user.png';
+import shareIcon from '../assets/share.png'; // share icon added
 
 export default function DashboardPage() {
   const navigate = useNavigate();
@@ -114,24 +115,20 @@ export default function DashboardPage() {
     setShowExportModal(false);
   };
 
+  const openFileLibrary = () => fileInputRef.current.click();
+  const openCamera = () => cameraInputRef.current.click();
+
   const completedCount = lists.filter(l => l.completed).length;
   const totalSpending = (completedCount * 66.39).toFixed(2);
 
-  const openFileLibrary = () => {
-    fileInputRef.current.click();
-  };
-
-  const openCamera = () => {
-    cameraInputRef.current.click();
-  };
-
   return (
     <div className="container py-5">
+      {/* Header */}
       <div className="d-flex justify-content-between align-items-center mb-4">
         <h1 className="fw-bold">Dashboard</h1>
-        <div className="d-flex align-items-center">
-          <span className="fw-semibold me-2">GroceryGenieUser</span>
-          <img src={userIcon} alt="Profile" className="rounded-circle" style={{ width: '40px', height: '40px' }} />
+        <div className="d-flex flex-column align-items-center me-3">
+          <img src={userIcon} alt="Profile" className="rounded-circle mb-1" style={{ width: '40px', height: '40px' }} />
+          <span className="fw-semibold">GroceryGenieUser</span>
         </div>
         <button className="btn btn-success" onClick={handleSignOut}>Sign Out</button>
       </div>
@@ -154,9 +151,25 @@ export default function DashboardPage() {
             </div>
           </div>
         </div>
+        <div className="col-md-3">
+          <div className="card text-center border-success shadow-sm">
+            <div className="card-body">
+              <h6 className="text-muted">Shared Lists</h6>
+              <h3 className="text-success">{lists.length - completedCount}</h3>
+            </div>
+          </div>
+        </div>
+        <div className="col-md-3">
+          <div className="card text-center border-success shadow-sm">
+            <div className="card-body">
+              <h6 className="text-muted">My Total Lists</h6>
+              <h3 className="text-success">{lists.length}</h3>
+            </div>
+          </div>
+        </div>
       </div>
 
-      {/* Main Content */}
+      {/* Content Cards */}
       <div className="row g-4">
         {/* My Lists */}
         <div className="col-md-6">
@@ -164,7 +177,7 @@ export default function DashboardPage() {
             <div className="card-body">
               <div className="d-flex justify-content-between align-items-center mb-2">
                 <h4>My Lists</h4>
-                <img src={exportIcon} alt="Export" style={{ width: '25px', height: '25px', cursor: 'pointer' }} onClick={() => setShowExportModal(true)} />
+                <img src={exportIcon} alt="Export" style={{ width: '35px', height: '35px', cursor: 'pointer' }} onClick={() => setShowExportModal(true)} />
               </div>
               <p>View and manage your saved lists.</p>
               {lists.filter(l => !l.completed).map(list => (
@@ -173,7 +186,7 @@ export default function DashboardPage() {
                     <input type="checkbox" className="form-check-input me-2" checked={selected[list.id] || false} onChange={(e) => setSelected({ ...selected, [list.id]: e.target.checked })} />
                     {list.name}
                   </div>
-                  <button className="btn btn-outline-secondary btn-sm" onClick={() => handleShareClick(list.name)}>Share</button>
+                  <img src={shareIcon} alt="Share" style={{ width: '25px', height: '25px', cursor: 'pointer' }} onClick={() => handleShareClick(list.name)} />
                 </div>
               ))}
               <div className="text-end mt-3 d-flex justify-content-end align-items-center gap-2">
@@ -263,9 +276,9 @@ export default function DashboardPage() {
       <Modal show={showPhotoModal} onHide={() => setShowPhotoModal(false)} centered>
         <Modal.Header closeButton><Modal.Title>Select Photo Source</Modal.Title></Modal.Header>
         <Modal.Body>
-          <div className="d-grid gap-2">
-            <input type="file" accept="image/*" capture="environment" style={{ display: 'none' }} ref={cameraInputRef} onChange={() => alert("Camera file selected")} />
-            <input type="file" accept="image/*" style={{ display: 'none' }} ref={fileInputRef} onChange={() => alert("Library file selected")} />
+          <input type="file" accept="image/*" capture="environment" style={{ display: 'none' }} ref={cameraInputRef} onChange={() => alert("Camera file selected")} />
+          <input type="file" accept="image/*" style={{ display: 'none' }} ref={fileInputRef} onChange={() => alert("Library file selected")} />
+          <div className="d-grid gap-2 mt-2">
             <Button variant="outline-success" onClick={openCamera}>Use Camera</Button>
             <Button variant="outline-success" onClick={openFileLibrary}>Choose from Library</Button>
             <Button variant="outline-secondary" onClick={() => setShowPhotoModal(false)}>Cancel</Button>
