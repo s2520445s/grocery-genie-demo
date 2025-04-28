@@ -1,7 +1,9 @@
 // import './App.css';
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+//import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+
 import Navbar from "./components/Navbar";
-import Home from "./pages/Home";
+//import Home from "./pages/Home";
 import AboutUS from "./pages/AboutUs";
 import SignInPage from './pages/SignInPage';
 import SignUpPage from './pages/SignUpPage';
@@ -12,6 +14,8 @@ import ContactPage from './pages/Contact';
 import DashBoard from './pages/DashBoard';
 
 
+//<Route path="/" element={<Home />} />
+
 function App() {
   return (
     <div className="App">
@@ -19,7 +23,9 @@ function App() {
         <Router>
         <Navbar />
         <Routes>
-          <Route path="/" element={<Home />} />
+
+          <Route path="/" element={<Navigate to="/dashboard" />} />
+
           <Route path="/login" element={<SignInPage />} />
           <Route path="/signup" element={<SignUpPage />} /> 
           <Route path="/features" element={<FeaturesPage />} />
