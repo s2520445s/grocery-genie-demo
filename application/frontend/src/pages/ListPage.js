@@ -275,11 +275,15 @@ export default function ListPage() {
                   max="10"
                   value={lists[selectedIndex].reminders.notificationsPerDay}
                   onChange={(e) => {
+                    const value = parseInt(e.target.value, 10);
                     const updatedLists = [...lists];
-                    updatedLists[selectedIndex].reminders.notificationsPerDay = e.target.value;
-                    setLists(updatedLists);
+                    if (!isNaN(value) && value >= 1) {
+                      updatedLists[selectedIndex].reminders.notificationsPerDay = value.toString();
+                      setLists(updatedLists);
+                    }
                   }}
                 />
+
               </div>
 
               <div className="mb-3">
@@ -313,7 +317,6 @@ export default function ListPage() {
                 value={newItem.category}
                 onChange={(e) => setNewItem({...newItem, category: e.target.value})}
               >
-                <option value="">Choose Category</option>
                 <option value="Dairy">Dairy</option>
                 <option value="Fruits">Fruits</option>
                 <option value="Vegetables">Vegetables</option>
@@ -330,24 +333,34 @@ export default function ListPage() {
               <Form.Label>Item Name</Form.Label>
               <Form.Control
                 type="text"
-                placeholder="Enter item name"
+                placeholder="Enter item name (e.g. Milk)"
                 value={newItem.name}
                 onChange={(e) => setNewItem({...newItem, name: e.target.value})}
               />
             </Form.Group>
 
             <Form.Group className="mb-3">
-              <Form.Label>Quantity</Form.Label>
-              <Form.Control
-                type="text"
-                placeholder="Enter quantity (e.g., 2 lbs, 1 dozen)"
-                value={newItem.quantity}
-                onChange={(e) => setNewItem({...newItem, quantity: e.target.value})}
-              />
-            </Form.Group>
+            <Form.Label>Quantity</Form.Label>
+            <Form.Control
+              type="number"
+              min="1"
+              max="100"
+              placeholder="Enter quantity (e.g., 2 lbs, 1 dozen)"
+              value={newItem.quantity}
+              onChange={(e) => {
+                let value = parseInt(e.target.value, 10);
+                if (isNaN(value)) value = ''; // Allow empty input
+                else if (value < 1) value = 1;
+                else if (value > 100) value = 100;
+                setNewItem({ ...newItem, quantity: value });
+              }}
+            />
+          </Form.Group>
+
 
             <Form.Group className="mb-3">
               <Form.Label>Priority</Form.Label>
+              <p className="text-grey small opacity-70">Used to determine notification urgency and frequency</p>
               <Form.Select 
                 value={newItem.priority}
                 onChange={(e) => setNewItem({...newItem, priority: e.target.value})}
@@ -371,7 +384,7 @@ export default function ListPage() {
 
       {/* Save Button */}
       <button 
-        className="btn btn-success position-fixed bottom-0 end-0 m-3"
+        className="btn btn-success position-fixed bottom-0 end-0 m-3"kj
         style={{ zIndex: 1000 }}
         onClick={handleNextOrSave}
       >
