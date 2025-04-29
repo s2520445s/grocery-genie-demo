@@ -41,4 +41,12 @@ class LocationResponse(BaseModel):
         orm_mode = True
 
 
+class ListCreate(BaseModel):
+    list_name: str
+    category: str
 
+class ListResponse(BaseModel):
+    list_id: int
+    list_name: str
+    category: str
+    created_at: str
