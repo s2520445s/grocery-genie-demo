@@ -48,3 +48,14 @@ class Address(Base):
     zip_code = Column(String) 
     location_id = Column(Integer, ForeignKey("locations.location_id"))
     locations = relationship("Location", back_populates="address")
+
+    class List(Base):
+    __tablename__ = "lists"
+
+    list_id = Column(Integer, primary_key=True, index=True)
+    list_name = Column(String(100), nullable=False)
+    category = Column(String(50))
+    creator_user_id = Column(Integer, ForeignKey("users.user_id"))
+    created_at = Column(DateTime, default=datetime.utcnow)
+    completed_at = Column(DateTime, nullable=True)
+    user = relationship("User", backref="lists")
