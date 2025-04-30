@@ -15,6 +15,7 @@ from models import User
 from schemas import SignInResponse, UserCreate, UserResponse, UserSignIn
 
 from services.geocode import geocode_address
+from services.navBarStoreSearch import router as store_search_router
 from services.yelp import router as yelp_router
 from services.locations import router as location_router
 from services.addresses import router as address_router
@@ -25,9 +26,12 @@ app = FastAPI()
 # API endpoints includes
 #app.include_router(location_router)
 #app.include_router(yelp_router)
-#app.include_router(address_router)
+
+app.include_router(store_search_router)
+app.include_router(address_router)
 app.include_router(nav_bar_router)
 
+# TODO change 'allow_origins=*' to the port where our frontend is being hosted 
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
