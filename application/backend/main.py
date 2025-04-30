@@ -118,7 +118,7 @@ def get_db():
     finally:
         db.close()
 
-@app.post("/api/lists/", response_model=ListResponse)
+@app.post("/api/lists", response_model=ListResponse)
 def create_list(list_data: ListCreate, db: Session = Depends(get_db)):
     new_list = List(**list_data.dict())
     db.add(new_list)
