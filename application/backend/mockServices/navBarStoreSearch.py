@@ -9,7 +9,6 @@ class Store(BaseModel):
     distance: float
     rating: float
 
-@router.get("/api/storeSearch")
 def store_search():
     sample_stores = [
         {"storeName": "Trader Joes", "distance": 0.0, "rating": 4.0},
