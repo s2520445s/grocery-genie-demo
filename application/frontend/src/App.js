@@ -23,7 +23,7 @@ function App() {
         <Navbar />
         <Routes>
 
-        <Route path="/" element={<DashBoard />} />
+        <Route path="/" element={<Home />} />
 
           <Route path="/login" element={<SignInPage />} />
           <Route path="/signup" element={<SignUpPage />} /> 
