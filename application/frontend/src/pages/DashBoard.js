@@ -8,7 +8,7 @@ import axios from 'axios';
 import exportIcon from '../assets/export.png';
 import editIcon from '../assets/edit.png';
 import userIcon from '../assets/user.png';
-import shareIcon from '../assets/share.png'; // share icon added
+import shareIcon from '../assets/share.png'; 
 
 export default function DashboardPage() {
   const navigate = useNavigate();
@@ -25,6 +25,10 @@ export default function DashboardPage() {
   const [selectedListName, setSelectedListName] = useState('');
   const [showExportModal, setShowExportModal] = useState(false);
   const [showPhotoModal, setShowPhotoModal] = useState(false);
+
+  const [showShareModal, setShowShareModal] = useState(false); //sharing
+  const [shareEmail, setShareEmail] = useState('');
+  const [selectedListId, setSelectedListId] = useState(null);
 
   useEffect(() => {
       axios.get(`http://127.0.0.1:8000/api/lists/user/1`)
@@ -62,16 +66,30 @@ export default function DashboardPage() {
     setShowModal(true);
   };
 
-  const confirmShare = () => {
+  const confirmShare = async () => {
     if (!shareTarget.trim()) return;
-    setActivityLog([...activityLog, {
-      date: new Date().toISOString().slice(0, 10),
-      action: 'Shared',
-      details: `"${selectedListName}" with ${shareTarget}`
-    }]);
+
+  try {
+    await axios.post("http://localhost:8000/api/share", {
+      list_id: selectedListId,
+      recipient_email: shareTarget
+    });
+
+    setActivityLog([
+      ...activityLog,
+      {
+        date: new Date().toISOString().slice(0, 10),
+        action: 'Shared',
+        details: `"${selectedListName}" with ${shareTarget}`
+      }
+    ]);
+
     alert(`Shared "${selectedListName}" with ${shareTarget}`);
-    setShareTarget('');
     setShowModal(false);
+    setShareTarget('');
+  } catch (err) {
+    alert(JSON.stringify(err.response?.data || { error: "Failed to share" }));
+  }
   };
 
   const handleExport = (type) => {
@@ -190,12 +208,21 @@ export default function DashboardPage() {
                        type="checkbox"
                        className="form-check-input me-2"
                        checked={selected[list.list_id] || false}
-                       onChange={(e) => setSelected({ ...selected, [list.list_id]: e.target.checked })}
+                       onChange={ (e) => {
+                        setSelected({ ...selected, [list.list_id]: e.target.checked });
+                      }}
                     />
                     {list.list_name}
                   </div>
-                  <img src={shareIcon} alt="Share" style={{ width: '25px', height: '25px', cursor: 'pointer' }} 
-                  onClick={() => handleShareClick(list.list_name)} />
+                  <img 
+                   src={shareIcon}
+                   alt="Share"
+                   style={{ width: '25px', height: '25px', cursor: 'pointer' }}
+                   onClick={() => {
+                    setSelectedListId(list.list_id);
+                    setSelectedListName(list.list_name);
+                    setShowModal(true);}} 
+                  />
                 </div>
               ))}
               <div className="text-end mt-3 d-flex justify-content-end align-items-center gap-2">

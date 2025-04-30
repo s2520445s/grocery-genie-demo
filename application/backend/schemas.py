@@ -56,3 +56,7 @@ class ListResponse(BaseModel):
 
     class Config:
         from_attributes = True
+
+class ShareRequest(BaseModel):
+    list_id: int
+    recipient_email: str
