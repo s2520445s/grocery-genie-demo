@@ -1,6 +1,7 @@
 from pydantic import BaseModel
 from datetime import datetime, timedelta
 import jwt
+from typing import Optional
 
 class UserCreate(BaseModel):
     firstName: str
@@ -43,10 +44,15 @@ class LocationResponse(BaseModel):
 
 class ListCreate(BaseModel):
     list_name: str
-    category: str
+    user_id: int
+    category: Optional[str] = None
+
 
 class ListResponse(BaseModel):
     list_id: int
     list_name: str
-    category: str
-    created_at: str
+    category: Optional[str] = None  
+    created_at: datetime            
+
+    class Config:
+        from_attributes = True

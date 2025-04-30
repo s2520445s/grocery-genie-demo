@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Modal, Button, Form } from "react-bootstrap";
+import axios from 'axios';
 
 export default function ListPage() {
   const token = localStorage.getItem('jwtToken');
@@ -22,13 +23,34 @@ export default function ListPage() {
     }
   }, []);
 
-  const handleNextOrSave = () => {
+  const handleNextOrSave = async () => {
     const token = localStorage.getItem('jwtToken');
-    if (!token) {
-      navigate('/address');
+    const userId = localStorage.getItem('userId');
+    if (token) {
+      const currentList = lists[selectedIndex];
+      const payload = {
+        list_name: currentList.name,
+        items: currentList.items,
+        reminders: currentList.reminders,
+        user_id: parseInt(userId)
+      };
+    
+      await axios.post("http://localhost:8000/api/lists", payload, {
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      })
+      .then(res => {
+        console.log("List saved:", res.data);
+        navigate('/dashboard');
+      })
+      .catch(err => {
+        console.error("Error saving list:", err);
+      });
     } else {
-      navigate('/dashboard');
+      navigate('/address');
     }
+    
   };
 
   const navigate = useNavigate();
