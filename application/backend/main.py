@@ -7,6 +7,7 @@ from dotenv import load_dotenv
 from fastapi import FastAPI, Depends, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from routes.lists import router as list_router
+from routes.share import share_router
 from sqlalchemy.orm import Session
 from passlib.context import CryptContext
 
@@ -34,6 +35,7 @@ app = FastAPI()
 app.include_router(nav_bar_router)
 #app.include_router(list_router)
 app.include_router(list_router, prefix="/api/lists") 
+app.include_router(share_router)
 
 app.add_middleware(
     CORSMiddleware,
