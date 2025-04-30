@@ -18,7 +18,7 @@ function Navbar() {
         console.log("handleSearch called with zipcode:", zipcode);
     
         if (!isValidZip(zipcode)) {
-            setError(`It’s an invalid input. Here are 5 sample ZIP codes you can try: ${sampleZipcodes.join(', ')}`);
+            setError(`It's an invalid input. Here are 5 sample ZIP codes you can try: ${sampleZipcodes.join(', ')}`);
             setStores([]);
             setShowDropdown(false);
             return;
@@ -27,17 +27,27 @@ function Navbar() {
         setError('');
         setIsSearching(true);
         try {
-            const response = await fetch('http://localhost:8000/api/storeSearch');
-            if (!response.ok) {
-                throw new Error('Network response was not ok');
+            // First, get the coordinates from the ZIP code
+            const geocodeResponse = await fetch(`http://localhost:8000/api/geocodeNotLoggedIn?zip_code=${zipcode}`);
+            if (!geocodeResponse.ok) {
+                throw new Error('Geocoding failed');
             }
-            const data = await response.json();
+            const coordinates = await geocodeResponse.json();
+            
+            // Then use the coordinates to search for stores
+            const storeResponse = await fetch(`http://localhost:8000/api/storeSearchNotLoggedIn?latitude=${coordinates.latitude}&longitude=${coordinates.longitude}`);
+            if (!storeResponse.ok) {
+                throw new Error('Store search failed');
+            }
+            const data = await storeResponse.json();
             console.log('Fetched stores:', data);
-            const sortedStores = data.sort((a, b) => b.rating - a.rating);
+            
+            // Sort stores by rating in descending order
+            const sortedStores = data.stores.sort((a, b) => b.rating - a.rating);
             setStores(sortedStores);
             setShowDropdown(true);
         } catch (error) {
-            console.error('Error fetching stores:', error);
+            console.error('Error:', error);
             setStores([]);
             setShowDropdown(false);
             setError("Failed to fetch stores. Please try again.");
@@ -101,10 +111,14 @@ function Navbar() {
                             </button>
                             
                             {showDropdown && stores.length > 0 && (
-                                <div ref={dropdownRef} className="position-absolute top-100 start-0 mt-1 w-100 bg-white border rounded shadow-sm" style={{ maxHeight: '150px', overflowY: 'auto' }}>
+                                <div ref={dropdownRef} className="position-absolute top-100 start-0 mt-1 w-100 bg-white border rounded shadow-sm" style={{ maxHeight: '300px', overflowY: 'auto', zIndex: 1000 }}>
                                     {stores.map((store, index) => (
                                         <div key={index} className="p-2 hover-bg-light border-bottom">
-                                            {store.storeName}
+                                            <div className="d-flex justify-content-between align-items-center">
+                                                <strong>{store.name}</strong>
+                                                <span className="badge bg-success">Rating: {store.rating}⭐</span>
+                                            </div>
+                                            <small className="text-muted">{store.address}</small>
                                         </div>
                                     ))}
                                 </div>
