@@ -22,13 +22,15 @@ export default function AddressesPage() {
   const [buttonValue,setButtonValue] = useState("Sign Up");
   const token = localStorage.getItem("jwtToken");
   useEffect(() => {
+    console.log("✅ AddressesPage mounted");
     const token = localStorage.getItem('jwtToken');
     if (token) {
       setButtonValue("Save");
     } else {
       setButtonValue("Sign Up");
     }
-  }, []);
+}, []);
+
 
   const handleNextOrSave = () => {
     if (!token) {
