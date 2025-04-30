@@ -1,3 +1,4 @@
+import axios from "axios";
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import AddressMap from "../assets/AddressMap.PNG";
@@ -90,42 +91,58 @@ export default function AddressesPage() {
     return Object.keys(errs).length === 0;
   };
 
-  const handleAddAddress = (e) => {
+  const handleAddAddress = async (e) => {
     e.preventDefault();
     if (!validateInputs()) return;
-
-    if (!newAddress.address.trim()) return;
-
-    if (editingAddressId !== null) {
-      setAddresses((prev) => prev.map((addr) => addr.id === editingAddressId ? { ...addr, ...newAddress } : addr));
-      setEditingAddressId(null);
-    } 
-    else {
-      const isFirst = addresses.length === 0;
-
-    const newEntry = {
-      ...newAddress,
-      id: addresses.length ? addresses[addresses.length - 1].id + 1 : 1,
-      isDefault: isFirst,
+  
+    const payload = {
+      street: newAddress.address.trim(),
+      city: newAddress.city.trim(),
+      state: newAddress.state.trim(),
+      zip_code: newAddress.zip.trim()
     };
-
-    const updated = isFirst
-      ? [newEntry]
-      : [...addresses.map((a) => ({ ...a, isDefault: false })), newEntry];
-
-    setAddresses(updated);
-  }
-
-    setNewAddress({
-      name: "",
-      address: "",
-      city: "",
-      state: "",
-      zip: "",
-      type: "home",
-    });
-    setIsAddModalOpen(false);
-    setErrors({});
+  
+    try {
+      const res = await axios.post("http://localhost:8000/address", payload); // update if deployed
+      alert(res.data.message || "Address saved!");
+  
+      if (editingAddressId !== null) {
+        setAddresses((prev) =>
+          prev.map((addr) =>
+            addr.id === editingAddressId ? { ...addr, ...newAddress } : addr
+          )
+        );
+        setEditingAddressId(null);
+      } else {
+        const isFirst = addresses.length === 0;
+  
+        const newEntry = {
+          ...newAddress,
+          id: addresses.length ? addresses[addresses.length - 1].id + 1 : 1,
+          isDefault: isFirst,
+        };
+  
+        const updated = isFirst
+          ? [newEntry]
+          : [...addresses.map((a) => ({ ...a, isDefault: false })), newEntry];
+  
+        setAddresses(updated);
+      }
+  
+      setNewAddress({
+        name: "",
+        address: "",
+        city: "",
+        state: "",
+        zip: "",
+        type: "home",
+      });
+      setIsAddModalOpen(false);
+      setErrors({});
+    } catch (error) {
+      console.error("Error saving address:", error);
+      alert(error?.response?.data?.detail || "Failed to save address.");
+    }
   };
 
   const handleSetDefault = (id) => {
