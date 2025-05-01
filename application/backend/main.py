@@ -11,7 +11,7 @@ from routes.share import share_router
 from sqlalchemy.orm import Session
 from passlib.context import CryptContext
 
-from models import User, List
+from models import User, List, ListItem  
 from dependencies import get_db
 from database import SessionLocal
 from schemas import (
@@ -121,13 +121,35 @@ def get_db():
     finally:
         db.close()
 
+
 @app.post("/api/lists", response_model=ListResponse)
 def create_list(list_data: ListCreate, db: Session = Depends(get_db)):
-    new_list = List(**list_data.dict())
+    new_list = List(
+        list_name=list_data.list_name,
+        category=list_data.category,
+        user_id=list_data.user_id,
+        shared=list_data.shared,
+        notification_radius=list_data.notification_radius,
+        notifications_per_day=list_data.notifications_per_day,
+        expiry_date=list_data.expiry_date
+    )
     db.add(new_list)
     db.commit()
     db.refresh(new_list)
+
+    for item in list_data.items:
+        db_item = ListItem(
+            list_id=new_list.list_id,
+            item_name=item.item_name,
+            quantity=item.quantity,
+            priority=item.priority,
+            category=item.category
+        )
+        db.add(db_item)
+
+    db.commit()
     return new_list
+
 
 @app.get("/api/lists/user/{user_id}", response_model=list[ListResponse])
 def get_user_lists(user_id: int, db: Session = Depends(get_db)):
