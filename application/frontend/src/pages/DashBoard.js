@@ -31,7 +31,7 @@ export default function DashboardPage() {
   const [selectedListId, setSelectedListId] = useState(null);
 
   useEffect(() => {
-      axios.get(`http://127.0.0.1:8000/api/lists/user/1`)
+      axios.get(`http://127.0.0.1:8000/api/lists/user/23`)
         .then(res => {
           setLists(res.data);
         })
