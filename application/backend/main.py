@@ -11,7 +11,7 @@ from routes.share import share_router
 from sqlalchemy.orm import Session
 from passlib.context import CryptContext
 
-from models import User, List
+from models import User, List, ListItem  
 from dependencies import get_db
 from database import SessionLocal
 from schemas import (
@@ -21,6 +21,7 @@ from schemas import (
 
 
 from services.geocode import geocode_address
+from services.navBarStoreSearch import router as store_search_router
 from services.yelp import router as yelp_router
 from services.locations import router as location_router
 from services.addresses import router as address_router
@@ -31,12 +32,15 @@ app = FastAPI()
 # API endpoints includes
 #app.include_router(location_router)
 #app.include_router(yelp_router)
-#app.include_router(address_router)
+
+app.include_router(store_search_router)
+app.include_router(address_router)
 app.include_router(nav_bar_router)
 #app.include_router(list_router)
 app.include_router(list_router, prefix="/api/lists") 
 app.include_router(share_router)
 
+# TODO change 'allow_origins=*' to the port where our frontend is being hosted 
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -47,6 +51,9 @@ app.add_middleware(
 
 load_dotenv()
 SECRET_KEY = os.getenv("SECRET_KEY")
+
+if not isinstance(SECRET_KEY, str) or not SECRET_KEY:
+    raise ValueError("SECRET_KEY must be a string")
 ALGORITHM = "HS256"
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
@@ -114,13 +121,35 @@ def get_db():
     finally:
         db.close()
 
-@app.post("/api/lists/", response_model=ListResponse)
+
+@app.post("/api/lists", response_model=ListResponse)
 def create_list(list_data: ListCreate, db: Session = Depends(get_db)):
-    new_list = List(**list_data.dict())
+    new_list = List(
+        list_name=list_data.list_name,
+        category=list_data.category,
+        user_id=list_data.user_id,
+        shared=list_data.shared,
+        notification_radius=list_data.notification_radius,
+        notifications_per_day=list_data.notifications_per_day,
+        expiry_date=list_data.expiry_date
+    )
     db.add(new_list)
     db.commit()
     db.refresh(new_list)
+
+    for item in list_data.items:
+        db_item = ListItem(
+            list_id=new_list.list_id,
+            item_name=item.item_name,
+            quantity=item.quantity,
+            priority=item.priority,
+            category=item.category
+        )
+        db.add(db_item)
+
+    db.commit()
     return new_list
+
 
 @app.get("/api/lists/user/{user_id}", response_model=list[ListResponse])
 def get_user_lists(user_id: int, db: Session = Depends(get_db)):

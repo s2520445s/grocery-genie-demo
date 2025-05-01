@@ -5,15 +5,24 @@ from models import Address, Location
 from fastapi import HTTPException
 from sqlalchemy.orm import Session
 
+# import for forward geocoding 
+from opencage.geocoder import OpenCageGeocode
+
 load_dotenv()
 OPENCAGE_KEY = os.getenv("OPENCAGE_KEY")
+#
+geocoder = OpenCageGeocode(OPENCAGE_KEY)
+
+# need to get address to query from our database 
+# get all addresses from the database and make it into a file
 
 async def geocode_address(address: str):
     url = "https://api.opencagedata.com/geocode/v1/json"
     params = {
         "q": address,
         "key": OPENCAGE_KEY,
-        "limit": 1
+        "limit": 1,
+        #no_annotations=1 
     }
     async with httpx.AsyncClient() as client:
         response = await client.get(url, params=params)
