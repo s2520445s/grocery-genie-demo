@@ -4,6 +4,7 @@ import { Modal, Button, Form } from "react-bootstrap";
 import axios from 'axios';
 
 export default function ListPage() {
+  const navigate = useNavigate(); 
   const token = localStorage.getItem('jwtToken');
   const [buttonValue, setButtonValue] = useState("Save & Next");
   const [showItemModal, setShowItemModal] = useState(false);
@@ -16,44 +17,62 @@ export default function ListPage() {
   
   useEffect(() => {
     const token = localStorage.getItem('jwtToken');
-    if (token) {
-      setButtonValue("Save");
-    } else {
-      setButtonValue("Save & Next");
+    const userId = localStorage.getItem('userId');
+    
+    if (!token || !userId) {
+      console.log("No token or user ID, redirecting...");
+      navigate("/login");
     }
-  }, []);
+  }, [navigate]);
 
   const handleNextOrSave = async () => {
     const token = localStorage.getItem('jwtToken');
     const userId = localStorage.getItem('userId');
-    if (token) {
-      const currentList = lists[selectedIndex];
-      const payload = {
-        list_name: currentList.name,
-        items: currentList.items,
-        reminders: currentList.reminders,
-        user_id: parseInt(userId)
-      };
-    
-      await axios.post("http://localhost:8000/api/lists", payload, {
+  
+    if (!token || !userId) {
+      alert("User not logged in. Redirecting to address page...");
+      return navigate('/address');
+    }
+  
+    const currentList = lists[selectedIndex];
+
+    const priorityMap = {
+      "1": "low",
+      "2": "medium",
+      "3": "low" 
+    };
+    const payload = {
+      list_name: currentList.name,
+      category: "General",
+      user_id: parseInt(userId),
+      shared: false,
+      notification_radius: parseInt(currentList.reminders.radius),
+      notifications_per_day: parseInt(currentList.reminders.notificationsPerDay),
+      expiry_date: currentList.reminders.expiryDate || null,
+      items: currentList.items.map(item => ({
+        item_name: item.name,
+        quantity: parseInt(item.quantity),
+        priority: priorityMap[item.priority],
+        category: item.category || null
+      }))
+    };
+  
+    try {
+      console.log("Payload being sent:", payload);
+      const res = await axios.post("http://localhost:8000/api/lists", payload, {
         headers: {
           Authorization: `Bearer ${token}`
         }
-      })
-      .then(res => {
-        console.log("List saved:", res.data);
-        navigate('/dashboard');
-      })
-      .catch(err => {
-        console.error("Error saving list:", err);
       });
-    } else {
-      navigate('/address');
+  
+      console.log("List saved:", res.data);
+      navigate('/dashboard');
+    } catch (err) {
+      console.error("Error saving list:", err);
+      alert("Failed to save list. Please try again or check backend.");
     }
-    
-  };
+  };  
 
-  const navigate = useNavigate();
   const [lists, setLists] = useState([
     {
       name: "Groceries",

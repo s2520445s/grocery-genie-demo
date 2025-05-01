@@ -31,14 +31,27 @@ export default function DashboardPage() {
   const [selectedListId, setSelectedListId] = useState(null);
 
   useEffect(() => {
-      axios.get(`http://127.0.0.1:8000/api/lists/user/1`)
-        .then(res => {
-          setLists(res.data);
-        })
-        .catch (err => {
-        console.error('Error fetching lists:', err);
+    const token = localStorage.getItem("jwtToken");
+    const userId = localStorage.getItem("userId");
+  
+    if (!token || !userId) {
+      navigate("/signin");  // or "/login"
+      return;
+    }
+  
+    axios.get(`http://127.0.0.1:8000/api/lists/user/${userId}`, {
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
+    })
+      .then(res => setLists(res.data))
+      .catch(err => {
+        console.error("Auth failed:", err);
+        navigate("/signin");  // fallback if token is expired or invalid
       });
-  }, []);
+  }, [navigate]);
+  
+  
 
   const handleSignOut = () => {
     localStorage.removeItem('jwtToken');
@@ -47,7 +60,7 @@ export default function DashboardPage() {
 
   const handleSave = () => {
     const updatedLists = lists.map(list =>
-      selected[list.id] ? { ...list, completed: true } : list
+      selected[list.list_id] ? { ...list, completed: true } : list
     );
     setLists(updatedLists);
     const newActivities = Object.keys(selected)
@@ -55,7 +68,7 @@ export default function DashboardPage() {
       .map(id => ({
         date: new Date().toISOString().slice(0, 10),
         action: 'Completed List',
-        details: `"${lists.find(l => l.id === parseInt(id))?.name}"`
+        details: `"${lists.find(l => l.id === parseInt(id))?.list_name}"`
       }));
     setActivityLog([...activityLog, ...newActivities]);
     setSelected({});
