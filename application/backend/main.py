@@ -6,25 +6,36 @@ import asyncio
 from dotenv import load_dotenv
 from fastapi import FastAPI, Depends, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from routes.lists import router as list_router
+from routes.share import share_router
 from sqlalchemy.orm import Session
 from passlib.context import CryptContext
 
+from models import User, List
 from dependencies import get_db
 from database import SessionLocal
-from models import User
-from schemas import SignInResponse, UserCreate, UserResponse, UserSignIn
+from schemas import (
+    SignInResponse, UserCreate, UserResponse, UserSignIn,
+    ListCreate, ListResponse
+)
+
 
 from services.geocode import geocode_address
 from services.yelp import router as yelp_router
 from services.locations import router as location_router
 from services.addresses import router as address_router
+from mockServices.navBarStoreSearch import router as nav_bar_router
 
 app = FastAPI()
 
 # API endpoints includes
-app.include_router(location_router)
-app.include_router(yelp_router)
-app.include_router(address_router)
+#app.include_router(location_router)
+#app.include_router(yelp_router)
+#app.include_router(address_router)
+app.include_router(nav_bar_router)
+#app.include_router(list_router)
+app.include_router(list_router, prefix="/api/lists") 
+app.include_router(share_router)
 
 app.add_middleware(
     CORSMiddleware,
@@ -94,3 +105,23 @@ def signin(user: UserSignIn, db: Session = Depends(get_db)):
     )
 
     return SignInResponse(token=access_token, user=user_response)
+
+
+def get_db():
+    db = SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
+
+@app.post("/api/lists/", response_model=ListResponse)
+def create_list(list_data: ListCreate, db: Session = Depends(get_db)):
+    new_list = List(**list_data.dict())
+    db.add(new_list)
+    db.commit()
+    db.refresh(new_list)
+    return new_list
+
+@app.get("/api/lists/user/{user_id}", response_model=list[ListResponse])
+def get_user_lists(user_id: int, db: Session = Depends(get_db)):
+    return db.query(List).filter(List.user_id == user_id).all()
