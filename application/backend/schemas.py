@@ -1,5 +1,7 @@
 from pydantic import BaseModel
-from datetime import datetime, timedelta
+from typing import List, Optional
+from datetime import datetime, date
+from typing import Optional, List, Union
 import jwt
 from typing import Optional
 
@@ -41,22 +43,43 @@ class LocationResponse(BaseModel):
     class Config:
         orm_mode = True
 
+class ListItemCreate(BaseModel):
+    item_name: str
+    quantity: Union[int, str]
+    priority: str 
+    category: Optional[str] = None
 
 class ListCreate(BaseModel):
     list_name: str
-    user_id: int
     category: Optional[str] = None
+    user_id: int
+    shared: Optional[bool] = False
+    notification_radius: Optional[int]
+    notifications_per_day: int  
+    expiry_date: Optional[datetime]
+    items: List[ListItemCreate]
+
+class ListItemResponse(BaseModel):
+    item_id: int
+    item_name: str
+    quantity: int
+    priority: str
+    category: Optional[str] = None
+
+    class Config:
+        from_attributes = True
 
 
 class ListResponse(BaseModel):
     list_id: int
     list_name: str
-    category: Optional[str] = None  
-    created_at: datetime            
+    category: Optional[str]
+    shared: Optional[bool]
+    created_at: datetime
+    notification_radius: Optional[int]
+    notifications_per_day: Optional[int]
+    expiry_date: Optional[datetime]
+    items: List[ListItemResponse]
 
     class Config:
         from_attributes = True
-
-class ShareRequest(BaseModel):
-    list_id: int
-    recipient_email: str

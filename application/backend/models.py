@@ -1,6 +1,6 @@
-from sqlalchemy import Column, Integer, String, DateTime, Float, ForeignKey
-from datetime import datetime, timedelta
+from sqlalchemy import Column, Integer, String, DateTime, Float, ForeignKey, Boolean, Text, Date
 from database import Base
+from datetime import datetime, timedelta
 from sqlalchemy.orm import relationship
 import jwt
 
@@ -37,6 +37,46 @@ class Address(Base):
     zip_code = Column(String) 
     location_id = Column(Integer, ForeignKey("locations.location_id"))
     locations = relationship("Location", back_populates="address")
+
+class User(Base):
+     __tablename__ = "users"
+ 
+     user_id = Column(Integer, primary_key=True, index=True)
+     username = Column(String, index=True)
+     email = Column(String, unique=True, index=True)
+     password_hash = Column(String)
+     account_creation_date = Column(DateTime, default=datetime.utcnow)
+     location = Column(Integer)
+
+class List(Base):
+    __tablename__ = "lists"
+
+    list_id = Column(Integer, primary_key=True, index=True)
+    list_name = Column(String(100), nullable=False)
+    category = Column(String(50))
+    creator_user_id = Column(Integer, ForeignKey("users.user_id"))
+    created_at = Column(DateTime, default=datetime.utcnow)
+    completed_at = Column(DateTime, nullable=True)
+    shared = Column(Boolean, default=False)
+    notification_radius = Column(Integer)
+    notifications_per_day = Column(Integer)
+    user_id = Column(Integer, ForeignKey("users.user_id"))
+    expiry_date = Column(Date, nullable=True)
+ 
+    items = relationship("ListItem", back_populates="list", cascade="all, delete")
+
+class ListItem(Base):
+    __tablename__ = "items"
+
+    item_id = Column(Integer, primary_key=True, index=True)
+    item_name = Column(String(100))
+    quantity = Column(Integer)
+    priority = Column(String(20))
+    category = Column(String(50)) 
+    list_id = Column(Integer, ForeignKey("lists.list_id"))
+
+    list = relationship("List", back_populates="items")
+
 
 class User(Base):
     __tablename__ = "users"
