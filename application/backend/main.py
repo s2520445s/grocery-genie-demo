@@ -51,6 +51,9 @@ app.add_middleware(
 
 load_dotenv()
 SECRET_KEY = os.getenv("SECRET_KEY")
+
+if not isinstance(SECRET_KEY, str) or not SECRET_KEY:
+    raise ValueError("SECRET_KEY must be a string")
 ALGORITHM = "HS256"
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
