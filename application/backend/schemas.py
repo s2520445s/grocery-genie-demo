@@ -82,3 +82,19 @@ class ListResponse(BaseModel):
 
     class Config:
         from_attributes = True
+
+
+
+#new 
+
+class ActivityCreate(BaseModel):
+    user_id: int
+    action: str
+    details: str
+    date: date
+
+class ActivityResponse(ActivityCreate):
+    id: int
+
+    class Config:
+        orm_mode = True

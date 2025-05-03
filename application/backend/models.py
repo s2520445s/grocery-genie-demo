@@ -76,3 +76,17 @@ class ListItem(Base):
     list_id = Column(Integer, ForeignKey("lists.list_id"))
 
     list = relationship("List", back_populates="items")
+
+
+
+
+#new for anaytics box
+
+class ActivityLog(Base):
+    __tablename__ = "activity_logs"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.user_id"))
+    action = Column(String, nullable=False)
+    details = Column(String, nullable=False)
+    date = Column(Date, nullable=False)

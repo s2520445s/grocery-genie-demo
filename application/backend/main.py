@@ -4,12 +4,14 @@ import jwt
 import asyncio
 
 from dotenv import load_dotenv
-from fastapi import FastAPI, Depends, HTTPException
+from fastapi import FastAPI, Depends, HTTPException, APIRouter
 from fastapi.middleware.cors import CORSMiddleware
-from routes.lists import router as list_router
+#from routes.lists import router as list_router
 from routes.share import share_router
 from sqlalchemy.orm import Session
 from passlib.context import CryptContext
+from models import ActivityLog
+from schemas import ActivityCreate
 
 from models import User, List, ListItem  
 from dependencies import get_db
@@ -37,7 +39,7 @@ app.include_router(store_search_router)
 app.include_router(address_router)
 app.include_router(nav_bar_router)
 #app.include_router(list_router)
-app.include_router(list_router, prefix="/api/lists") 
+#app.include_router(list_router, prefix="/api/lists") 
 app.include_router(share_router)
 
 # TODO change 'allow_origins=*' to the port where our frontend is being hosted 
@@ -154,3 +156,18 @@ def create_list(list_data: ListCreate, db: Session = Depends(get_db)):
 @app.get("/api/lists/user/{user_id}", response_model=list[ListResponse])
 def get_user_lists(user_id: int, db: Session = Depends(get_db)):
     return db.query(List).filter(List.user_id == user_id).all()
+
+
+
+# new
+@app.delete("/api/lists/{list_id}")
+def delete_list(list_id: int, db: Session = Depends(get_db)):
+    db_list = db.query(List).filter(List.list_id == list_id).first()
+    if not db_list:
+        raise HTTPException(status_code=404, detail="List not found")
+    db.delete(db_list)
+    db.commit()
+    return {"message": "List deleted"}
+
+
+
