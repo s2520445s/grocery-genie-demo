@@ -13,8 +13,6 @@ import ListPage from './pages/ListPage';
 import ContactPage from './pages/Contact';
 import DashBoard from './pages/DashBoard';
 
-
-
 function App() {
   return (
     <div className="App">

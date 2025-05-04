@@ -5,8 +5,8 @@ import axios from 'axios';
 
 export default function ListPage() {
   const navigate = useNavigate(); 
-  const token = localStorage.getItem('jwtToken');
-  const [buttonValue, setButtonValue] = useState("Save & Next");
+  //const token = localStorage.getItem('jwtToken');
+  const [buttonValue] = useState("Save & Next");
   const [showItemModal, setShowItemModal] = useState(false);
   const [newItem, setNewItem] = useState({
     category: "",
@@ -151,13 +151,13 @@ export default function ListPage() {
   };
 
   // Handler for editing list name
-  const toggleEdit = (index) => {
+  /*const toggleEdit = (index) => {
     const updatedLists = lists.map((list, i) => ({
       ...list,
       isEditing: i === index
     }));
     setLists(updatedLists);
-  };
+  };*/
 
   // Handler for saving edited list name
   const saveEdit = (index, newName) => {

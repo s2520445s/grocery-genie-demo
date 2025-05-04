@@ -4,48 +4,42 @@ import jwt
 import asyncio
 
 from dotenv import load_dotenv
-from fastapi import FastAPI, Depends, HTTPException, APIRouter
+from fastapi import FastAPI, Depends, HTTPException, APIRouter, status
 from fastapi.middleware.cors import CORSMiddleware
-#from routes.lists import router as list_router
-from routes.share import share_router
+from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.orm import Session
 from passlib.context import CryptContext
-from models import ActivityLog
-from schemas import ActivityCreate
 
-from models import User, List, ListItem, Address  
-from dependencies import get_db
-from database import SessionLocal
+from routes.lists import router as list_router
+from routes.share import share_router
+from models import User, List, ListItem, Address, ActivityLog
 from schemas import (
     SignInResponse, UserCreate, UserResponse, UserSignIn,
     ListCreate, ListResponse, AddressCreate
 )
-
-
+from activity_log import activity_log_router
+from dependencies import get_db
 from services.geocode import geocode_address
 from services.navBarStoreSearch import router as store_search_router
 from services.yelp import router as yelp_router
 from services.locations import router as location_router
 from services.addresses import router as address_router
 from mockServices.navBarStoreSearch import router as nav_bar_router
+from database import Base, SessionLocal
 
 app = FastAPI()
-
-# API endpoints includes
-#app.include_router(location_router)
-#app.include_router(yelp_router)
 
 app.include_router(store_search_router)
 app.include_router(address_router)
 app.include_router(nav_bar_router)
-#app.include_router(list_router)
-#app.include_router(list_router, prefix="/api/lists") 
 app.include_router(share_router)
+app.include_router(list_router)
+app.include_router(list_router, prefix="/api")
 
-# TODO change 'allow_origins=*' to the port where our frontend is being hosted 
+#frontend connection
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=["*"],  
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -53,20 +47,43 @@ app.add_middleware(
 
 load_dotenv()
 SECRET_KEY = os.getenv("SECRET_KEY")
-
 if not isinstance(SECRET_KEY, str) or not SECRET_KEY:
     raise ValueError("SECRET_KEY must be a string")
 ALGORITHM = "HS256"
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
+# access token creator
 def create_access_token(data: dict, expires_delta: timedelta = timedelta(hours=1)):
     to_encode = data.copy()
     expire = datetime.utcnow() + expires_delta
     to_encode.update({"exp": expire})
-    encoded_jwt = jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
-    return encoded_jwt
+    return jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
 
+def get_db():
+    db = SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
+
+# auth: current user from token
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="token")
+
+def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(get_db)) -> User:
+    try:
+        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+        email: str = payload.get("sub")
+        if email is None:
+            raise HTTPException(status_code=401, detail="Invalid token payload")
+        user = db.query(User).filter(User.email == email).first()
+        if user is None:
+            raise HTTPException(status_code=401, detail="User not found")
+        return user
+    except jwt.PyJWTError:
+        raise HTTPException(status_code=401, detail="Token verification failed")
+
+# Signup route
 @app.post("/api/signup")
 def signup(user: UserCreate, db: Session = Depends(get_db)):
     existing_user = db.query(User).filter(User.email == user.email).first()
@@ -76,7 +93,6 @@ def signup(user: UserCreate, db: Session = Depends(get_db)):
     hashed_password = pwd_context.hash(user.password)
     username = f"{user.firstName} {user.lastName}"
 
-    # Create the user
     new_user = User(
         username=username,
         email=user.email,
@@ -86,22 +102,14 @@ def signup(user: UserCreate, db: Session = Depends(get_db)):
     db.commit()
     db.refresh(new_user)
 
-
-    # new_location.user_id = new_user.user_id
-    # db.commit()
-
     return {"message": "User created successfully", "user_id": new_user.user_id}
 
-
+# Signin route
 @app.post("/api/signin")
 def signin(user: UserSignIn, db: Session = Depends(get_db)):
     db_user = db.query(User).filter(User.email == user.email).first()
 
-
-    if not db_user:
-        raise HTTPException(status_code=400, detail="Invalid credentials")
-
-    if not pwd_context.verify(user.password, db_user.password_hash):
+    if not db_user or not pwd_context.verify(user.password, db_user.password_hash):
         raise HTTPException(status_code=400, detail="Invalid credentials")
 
     access_token = create_access_token(data={"sub": db_user.email})
@@ -169,30 +177,5 @@ def delete_list(list_id: int, db: Session = Depends(get_db)):
     db.commit()
     return {"message": "List deleted"}
 
-from fastapi import status
-
-@app.post("/api/address", status_code=status.HTTP_201_CREATED)
-def post_address(address: AddressCreate, db: Session = Depends(get_db)):
-    try:
-        new_address = Address(**address.dict())
-        db.add(new_address)
-        db.commit()
-        db.refresh(new_address)
-        return {
-            "message": "Address saved successfully",
-            "id": new_address.address_id
-        }
-    except ValueError as e:
-        db.rollback()
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail=str(e)
-        )
-    except Exception as e:
-        db.rollback()
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Database error: {str(e)}"
-        )
 
 

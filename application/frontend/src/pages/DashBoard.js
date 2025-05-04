@@ -8,7 +8,7 @@ import axios from 'axios';
 import exportIcon from '../assets/export.png';
 import editIcon from '../assets/edit.png';
 import userIcon from '../assets/user.png';
-import shareIcon from '../assets/share.png'; 
+import shareIcon from '../assets/share.png';
 
 export default function DashboardPage() {
   const navigate = useNavigate();
@@ -17,41 +17,51 @@ export default function DashboardPage() {
 
   const [lists, setLists] = useState([]);
   const [selected, setSelected] = useState({});
-  const [activityLog, setActivityLog] = useState([
-    { date: '2025-04-17', action: 'Created List', details: '"List 1"' }
-  ]);
+  const [activityLog, setActivityLog] = useState([]);
   const [showModal, setShowModal] = useState(false);
   const [shareTarget, setShareTarget] = useState('');
   const [selectedListName, setSelectedListName] = useState('');
+  const [selectedListId, setSelectedListId] = useState(null);
   const [showExportModal, setShowExportModal] = useState(false);
   const [showPhotoModal, setShowPhotoModal] = useState(false);
-
-  const [showShareModal, setShowShareModal] = useState(false); //sharing
-  const [shareEmail, setShareEmail] = useState('');
-  const [selectedListId, setSelectedListId] = useState(null);
+  const [sharedCount, setSharedCount] = useState(0);
+  const [editingListId, setEditingListId] = useState(null);
+  const [newListName, setNewListName] = useState('');
 
   useEffect(() => {
     const token = localStorage.getItem("jwtToken");
     const userId = localStorage.getItem("userId");
-  
+
     if (!token || !userId) {
-      navigate("/login");  // or "/login"
+      navigate("/signin");  // or "/login"
       return;
     }
-  
+
+    // fetch all user lists
     axios.get(`http://127.0.0.1:8000/api/lists/user/${userId}`, {
-      headers: {
-        Authorization: `Bearer ${token}`
-      }
+      headers: { Authorization: `Bearer ${token}` }
     })
       .then(res => setLists(res.data))
       .catch(err => {
-        console.error("Auth failed:", err);
-        navigate("/signin");  // fallback if token is expired or invalid
+        console.error("List fetch failed:", err);
+        navigate("/signin");
       });
+
+    // fetch activity logs
+    axios.get(`http://127.0.0.1:8000/api/activity_log/${userId}`, {
+      headers: { Authorization: `Bearer ${token}` }
+    })
+      .then(res => setActivityLog(res.data))
+      .catch(err => console.error("Log fetch failed:", err));
+
+    // fetch count of shared lists
+    axios.get(`http://127.0.0.1:8000/api/lists/shared/count/${userId}`, {
+      headers: { Authorization: `Bearer ${token}` }
+    })
+      .then(res => setSharedCount(res.data))
+      .catch(err => console.error("Shared list count fetch failed:", err));
   }, [navigate]);
-  
-  
+
 
   const handleSignOut = () => {
     localStorage.removeItem('jwtToken');
@@ -68,46 +78,43 @@ export default function DashboardPage() {
       .map(id => ({
         date: new Date().toISOString().slice(0, 10),
         action: 'Completed List',
-        details: `"${lists.find(l => l.id === parseInt(id))?.list_name}"`
+        details: `"${lists.find(l => l.list_id === parseInt(id))?.list_name}"`
       }));
     setActivityLog([...activityLog, ...newActivities]);
     setSelected({});
   };
 
-  const handleShareClick = (listName) => {
-    setSelectedListName(listName);
-    setShowModal(true);
-  };
-
   const confirmShare = async () => {
     if (!shareTarget.trim()) return;
 
-  try {
-    await axios.post("http://localhost:8000/api/share", {
-      list_id: selectedListId,
-      recipient_email: shareTarget
-    });
+    try {
+      await axios.post("http://localhost:8000/api/share", {
+        list_id: selectedListId,
+        recipient_email: shareTarget
+      });
 
-    setActivityLog([
-      ...activityLog,
-      {
-        date: new Date().toISOString().slice(0, 10),
-        action: 'Shared',
-        details: `"${selectedListName}" with ${shareTarget}`
-      }
-    ]);
+      setActivityLog([
+        ...activityLog,
+        {
+          date: new Date().toISOString().slice(0, 10),
+          action: 'Shared',
+          details: `"${selectedListName}" with ${shareTarget}`
+        }
+      ]);
 
-    alert(`Shared "${selectedListName}" with ${shareTarget}`);
-    setShowModal(false);
-    setShareTarget('');
-  } catch (err) {
-    alert(JSON.stringify(err.response?.data || { error: "Failed to share" }));
-  }
+      alert(`Shared "${selectedListName}" with ${shareTarget}`);
+      setShowModal(false);
+      setShareTarget('');
+    } catch (err) {
+      alert(JSON.stringify(err.response?.data || { error: "Failed to share" }));
+    }
   };
 
   const handleExport = (type) => {
     const selectedIds = Object.keys(selected).filter(id => selected[id]);
-    const selectedLists = selectedIds.map(id => lists.find(l => l.id === parseInt(id)));
+    const selectedLists = selectedIds
+      .map(id => lists.find(l => l.list_id === parseInt(id)))
+      .filter(Boolean);
 
     if (selectedLists.length === 0) {
       alert("Please select at least one list to export.");
@@ -115,7 +122,7 @@ export default function DashboardPage() {
     }
 
     if (type === 'CSV') {
-      const csv = selectedLists.map(list => `${list.name}`).join("\n");
+      const csv = selectedLists.map(list => `${list.list_name}`).join("\n");
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
@@ -128,8 +135,17 @@ export default function DashboardPage() {
     if (type === 'PDF') {
       const doc = new jsPDF();
       doc.text("Exported Lists", 10, 10);
+      let y = 20;
       selectedLists.forEach((list, i) => {
-        doc.text(`${i + 1}. ${list.name}`, 10, 20 + i * 10);
+        doc.text(`${i + 1}. ${list.list_name}`, 10, y);
+        y += 10;
+        if (list.items) {
+          list.items.forEach(item => {
+            doc.text(`- ${item.item_name} (${item.quantity})`, 15, y);
+            y += 10;
+          });
+        }
+        y += 5;
       });
       doc.save("lists.pdf");
     }
@@ -138,15 +154,43 @@ export default function DashboardPage() {
       const printWindow = window.open('', '', 'height=400,width=600');
       printWindow.document.write('<html><head><title>Print List</title></head><body>');
       printWindow.document.write('<h3>Selected Lists</h3><ul>');
+
       selectedLists.forEach(list => {
-        printWindow.document.write(`<li>${list.name}</li>`);
+        printWindow.document.write(`<li><strong>${list.list_name}</strong><ul>`);
+        if (list.items) {
+          list.items.forEach(item => {
+            printWindow.document.write(`<li>${item.item_name} - ${item.quantity}</li>`);
+          });
+        }
+        printWindow.document.write('</ul></li>');
       });
+
       printWindow.document.write('</ul></body></html>');
       printWindow.document.close();
       printWindow.print();
     }
 
     setShowExportModal(false);
+  };
+  const updateListName = async (listId) => {
+    const token = localStorage.getItem("jwtToken");
+    try {
+      await axios.put(`http://localhost:8000/api/lists/${listId}/rename`, {
+        new_name: newListName
+      }, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+
+      setLists(lists.map(l =>
+        l.list_id === listId ? { ...l, list_name: newListName } : l
+      ));
+    } catch (err) {
+      alert("Failed to rename list.");
+      console.error(err);
+    } finally {
+      setEditingListId(null);
+      setNewListName('');
+    }
   };
 
   const openFileLibrary = () => fileInputRef.current.click();
@@ -158,19 +202,19 @@ export default function DashboardPage() {
   const handleDelete = async () => {
     const token = localStorage.getItem("jwtToken");
     const selectedIds = Object.keys(selected).filter(id => selected[id]);
-  
+
     if (selectedIds.length === 0) return;
-  
+
     try {
       await Promise.all(selectedIds.map(id =>
         axios.delete(`http://localhost:8000/api/lists/${id}`, {
           headers: { Authorization: `Bearer ${token}` }
         })
       ));
-  
+
       const updatedLists = lists.filter(list => !selectedIds.includes(list.list_id.toString()));
       setLists(updatedLists);
-  
+
       const newActivities = selectedIds.map(id => ({
         date: new Date().toISOString().slice(0, 10),
         action: 'Deleted List',
@@ -183,7 +227,7 @@ export default function DashboardPage() {
       console.error(err);
     }
   };
-  
+
   return (
     <div className="container py-5">
       {/* Header */}
@@ -209,8 +253,8 @@ export default function DashboardPage() {
         <div className="col-md-3">
           <div className="card text-center border-success shadow-sm">
             <div className="card-body">
-              <h6 className="text-muted">Total Spending</h6>
-              <h3 className="text-success">${totalSpending}</h3>
+              <h6 className="text-muted">Notifications Per Day</h6>
+              <h3 className="text-success">{lists.reduce((sum, list) => sum + (list.notifications_per_day || 0), 0)}</h3>
             </div>
           </div>
         </div>
@@ -218,7 +262,7 @@ export default function DashboardPage() {
           <div className="card text-center border-success shadow-sm">
             <div className="card-body">
               <h6 className="text-muted">Shared Lists</h6>
-              <h3 className="text-success">{lists.length - completedCount}</h3>
+              <h3 className="text-success">{sharedCount}</h3>
             </div>
           </div>
         </div>
@@ -234,81 +278,112 @@ export default function DashboardPage() {
 
       {/* Content Cards */}
       <div className="row g-4">
-      {/* My Lists */}
-<div className="col-md-6">
-  <div className="card border-success h-100">
-    <div className="card-body">
-      <div className="d-flex justify-content-between align-items-center mb-2">
-        <h4>My Lists</h4>
-        <img
-          src={exportIcon}
-          alt="Export"
-          style={{ width: '35px', height: '35px', cursor: 'pointer' }}
-          onClick={() => setShowExportModal(true)}
-        />
-      </div>
-      <p>View and manage your saved lists.</p>
+        {/* My Lists */}
+        <div className="col-md-6">
+          <div className="card border-success h-100">
+            <div className="card-body d-flex flex-column">
+              <div className="d-flex justify-content-between align-items-center mb-2">
+                <h4>My Lists</h4>
+                <img
+                  src={exportIcon}
+                  alt="Export"
+                  style={{ width: '35px', height: '35px', cursor: 'pointer' }}
+                  onClick={() => setShowExportModal(true)}
+                />
+              </div>
+              <p>View and manage your saved lists.</p>
 
-      {lists.map(list => (
-        <div key={list.list_id} className="d-flex justify-content-between align-items-center border rounded p-2 mb-2">
-          <div className="d-flex align-items-center">
-            <input
-              type="checkbox"
-              className="form-check-input me-2"
-              checked={selected[list.list_id] || false}
-              onChange={(e) => {
-                setSelected({ ...selected, [list.list_id]: e.target.checked });
-              }}
-            />
-            {list.list_name}
+              <div style={{ maxHeight: '300px', overflowY: 'auto' }}>
+                {lists.filter(list => !list.completed).map(list => (
+                  <div key={list.list_id} className="d-flex justify-content-between align-items-center border rounded p-2 mb-2">
+                    <div className="d-flex align-items-center">
+                      <input
+                        type="checkbox"
+                        className="form-check-input me-2"
+                        checked={selected[list.list_id] || false}
+                        onChange={(e) => {
+                          setSelected({ ...selected, [list.list_id]: e.target.checked });
+                        }}
+                      />
+                      {editingListId === list.list_id ? (
+                        <input
+                          type="text"
+                          className="form-control form-control-sm"
+                          value={newListName}
+                          onChange={(e) => setNewListName(e.target.value)}
+                          onBlur={() => updateListName(list.list_id)}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter") updateListName(list.list_id);
+                          }}
+                          autoFocus
+                        />
+                      ) : (
+                        <span onClick={() => {
+                          setEditingListId(list.list_id);
+                          setNewListName(list.list_name);
+                        }} style={{ cursor: 'pointer' }}>
+                          {list.list_name}
+                        </span>
+                      )}
+
+                    </div>
+                    <img
+                      src={shareIcon}
+                      alt="Share"
+                      style={{ width: '25px', height: '25px', cursor: 'pointer' }}
+                      onClick={() => {
+                        setSelectedListId(list.list_id);
+                        setSelectedListName(list.list_name);
+                        setShowModal(true);
+                      }}
+                    />
+                  </div>
+                ))}
+              </div>
+
+              <div className="d-flex justify-content-between align-items-center mt-3">
+                {/* Delete Button - shown only if at least one checkbox is selected */}
+                {Object.values(selected).some(val => val) && (
+                  <button className="btn btn-danger" onClick={handleDelete}>Delete</button>
+                )}
+                <div className="d-flex align-items-center gap-2">
+                  <img
+                    src={editIcon}
+                    alt="Edit"
+                    style={{ width: '35px', height: '35px', cursor: 'pointer' }}
+                    onClick={() => navigate('/list')}
+                  />
+                  <button className="btn btn-success" onClick={handleSave}>Save</button>
+                </div>
+              </div>
+            </div>
           </div>
-          <img
-            src={shareIcon}
-            alt="Share"
-            style={{ width: '25px', height: '25px', cursor: 'pointer' }}
-            onClick={() => {
-              setSelectedListId(list.list_id);
-              setSelectedListName(list.list_name);
-              setShowModal(true);
-            }}
-          />
         </div>
-      ))}
 
-      <div className="d-flex justify-content-between align-items-center mt-3">
-        {/* Delete Button - shown only if at least one checkbox is selected */}
-        {Object.values(selected).some(val => val) && (
-          <button className="btn btn-danger" onClick={handleDelete}>Delete</button>
-        )}
-        <div className="d-flex align-items-center gap-2">
-          <img
-            src={editIcon}
-            alt="Edit"
-            style={{ width: '35px', height: '35px', cursor: 'pointer' }}
-            onClick={() => navigate('/list')}
-          />
-          <button className="btn btn-success" onClick={handleSave}>Save</button>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
 
-              
+
         {/* Analytics */}
         <div className="col-md-6">
           <div className="card border-success h-100">
-            <div className="card-body">
+            <div className="card-body d-flex flex-column">
               <h4>List Analytics</h4>
               <p>Track your list completions and activity history below.</p>
-              <table className="table">
-                <thead><tr><th>Date</th><th>Action</th><th>Details</th></tr></thead>
-                <tbody>
-                  {activityLog.map((log, i) => (
-                    <tr key={i}><td>{log.date}</td><td>{log.action}</td><td>{log.details}</td></tr>
-                  ))}
-                </tbody>
-              </table>
+              <div style={{ overflowY: 'auto', maxHeight: '250px' }}>
+                <table className="table mb-0">
+                  <thead>
+                    <tr><th>Date</th><th>Action</th><th>Details</th></tr>
+                  </thead>
+                  <tbody>
+                    {activityLog.map((log, i) => (
+                      <tr key={i}>
+                        <td>{log.date}</td>
+                        <td>{log.action}</td>
+                        <td>{log.details}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
           </div>
         </div>
