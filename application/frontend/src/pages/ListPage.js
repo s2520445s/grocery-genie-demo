@@ -33,6 +33,7 @@ export default function ListPage() {
       alert("User not logged in. Redirecting to address page...");
       return navigate('/address');
     }
+
   
     const currentList = lists[selectedIndex];
 
@@ -70,6 +71,10 @@ export default function ListPage() {
     } catch (err) {
       console.error("Error saving list:", err);
       alert("Failed to save list. Please try again or check backend.");
+    }
+    if(token)
+    {
+      return navigate('/dashboard');
     }
   };  
 
