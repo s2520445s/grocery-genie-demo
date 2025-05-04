@@ -1,0 +1,1 @@
+NOTE: The map cannot display updated store pins because the backend endpoint `/api/stores-in-radius` is not responding (Unable to connect to the remote server). The frontend geofencing and radius selector UI are complete and functional, but live store data will only appear once the backend is running and serving this endpoint at localhost:8000.
