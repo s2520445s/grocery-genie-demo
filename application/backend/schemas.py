@@ -1,4 +1,4 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, constr
 from typing import List, Optional
 from datetime import datetime, date
 from typing import Optional, List, Union
@@ -95,6 +95,15 @@ class ActivityCreate(BaseModel):
 
 class ActivityResponse(ActivityCreate):
     id: int
+
+    class Config:
+        orm_mode = True
+
+class AddressCreate(BaseModel):
+    street: str
+    city: str
+    state: str
+    zip_code: str
 
     class Config:
         orm_mode = True

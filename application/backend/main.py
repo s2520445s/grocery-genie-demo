@@ -13,12 +13,12 @@ from passlib.context import CryptContext
 from models import ActivityLog
 from schemas import ActivityCreate
 
-from models import User, List, ListItem  
+from models import User, List, ListItem, Address  
 from dependencies import get_db
 from database import SessionLocal
 from schemas import (
     SignInResponse, UserCreate, UserResponse, UserSignIn,
-    ListCreate, ListResponse
+    ListCreate, ListResponse, AddressCreate
 )
 
 
@@ -169,5 +169,30 @@ def delete_list(list_id: int, db: Session = Depends(get_db)):
     db.commit()
     return {"message": "List deleted"}
 
+from fastapi import status
+
+@app.post("/api/address", status_code=status.HTTP_201_CREATED)
+def post_address(address: AddressCreate, db: Session = Depends(get_db)):
+    try:
+        new_address = Address(**address.dict())
+        db.add(new_address)
+        db.commit()
+        db.refresh(new_address)
+        return {
+            "message": "Address saved successfully",
+            "id": new_address.address_id
+        }
+    except ValueError as e:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=str(e)
+        )
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Database error: {str(e)}"
+        )
 
 
