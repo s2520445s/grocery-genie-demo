@@ -3,7 +3,6 @@ from typing import List, Optional
 from datetime import datetime, date
 from typing import Optional, List, Union
 import jwt
-from typing import Optional
 
 class UserCreate(BaseModel):
     firstName: str
@@ -83,3 +82,19 @@ class ListResponse(BaseModel):
 
     class Config:
         from_attributes = True
+
+
+
+#new 
+
+class ActivityCreate(BaseModel):
+    user_id: int
+    action: str
+    details: str
+    date: date
+
+class ActivityResponse(ActivityCreate):
+    id: int
+
+    class Config:
+        orm_mode = True

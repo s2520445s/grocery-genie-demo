@@ -30,8 +30,11 @@ export default function SignInPage() {
 
       // localStorage.setItem("lastSignIn", Date.now().toString());
       // window.dispatchEvent(new Event("storage"));
-      localStorage.setItem("jwtToken", response.token);
+      const result = await response.json();
+      localStorage.setItem("jwtToken", result.token);
+      localStorage.setItem("userId", result.user.userid);
       navigate("/dashboard");
+
     } catch (error) {
       console.error("Sign-in error:", error);
       setError(error.message || "Sign-in failed");

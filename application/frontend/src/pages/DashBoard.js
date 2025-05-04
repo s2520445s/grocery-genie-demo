@@ -31,14 +31,27 @@ export default function DashboardPage() {
   const [selectedListId, setSelectedListId] = useState(null);
 
   useEffect(() => {
-      axios.get(`http://127.0.0.1:8000/api/lists/user/23`)
-        .then(res => {
-          setLists(res.data);
-        })
-        .catch (err => {
-        console.error('Error fetching lists:', err);
+    const token = localStorage.getItem("jwtToken");
+    const userId = localStorage.getItem("userId");
+  
+    if (!token || !userId) {
+      navigate("/signin");  // or "/login"
+      return;
+    }
+  
+    axios.get(`http://127.0.0.1:8000/api/lists/user/${userId}`, {
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
+    })
+      .then(res => setLists(res.data))
+      .catch(err => {
+        console.error("Auth failed:", err);
+        navigate("/signin");  // fallback if token is expired or invalid
       });
-  }, []);
+  }, [navigate]);
+  
+  
 
   const handleSignOut = () => {
     localStorage.removeItem('jwtToken');
@@ -47,7 +60,7 @@ export default function DashboardPage() {
 
   const handleSave = () => {
     const updatedLists = lists.map(list =>
-      selected[list.id] ? { ...list, completed: true } : list
+      selected[list.list_id] ? { ...list, completed: true } : list
     );
     setLists(updatedLists);
     const newActivities = Object.keys(selected)
@@ -55,7 +68,7 @@ export default function DashboardPage() {
       .map(id => ({
         date: new Date().toISOString().slice(0, 10),
         action: 'Completed List',
-        details: `"${lists.find(l => l.id === parseInt(id))?.name}"`
+        details: `"${lists.find(l => l.id === parseInt(id))?.list_name}"`
       }));
     setActivityLog([...activityLog, ...newActivities]);
     setSelected({});
@@ -142,6 +155,35 @@ export default function DashboardPage() {
   const completedCount = lists.filter(l => l.completed).length;
   const totalSpending = (completedCount * 66.39).toFixed(2);
 
+  const handleDelete = async () => {
+    const token = localStorage.getItem("jwtToken");
+    const selectedIds = Object.keys(selected).filter(id => selected[id]);
+  
+    if (selectedIds.length === 0) return;
+  
+    try {
+      await Promise.all(selectedIds.map(id =>
+        axios.delete(`http://localhost:8000/api/lists/${id}`, {
+          headers: { Authorization: `Bearer ${token}` }
+        })
+      ));
+  
+      const updatedLists = lists.filter(list => !selectedIds.includes(list.list_id.toString()));
+      setLists(updatedLists);
+  
+      const newActivities = selectedIds.map(id => ({
+        date: new Date().toISOString().slice(0, 10),
+        action: 'Deleted List',
+        details: `"${lists.find(l => l.list_id.toString() === id)?.list_name}"`
+      }));
+      setActivityLog([...activityLog, ...newActivities]);
+      setSelected({});
+    } catch (err) {
+      alert("Failed to delete selected list(s).");
+      console.error(err);
+    }
+  };
+  
   return (
     <div className="container py-5">
       {/* Header */}
@@ -192,47 +234,67 @@ export default function DashboardPage() {
 
       {/* Content Cards */}
       <div className="row g-4">
-        {/* My Lists */}
-        <div className="col-md-6">
-          <div className="card border-success h-100">
-            <div className="card-body">
-              <div className="d-flex justify-content-between align-items-center mb-2">
-                <h4>My Lists</h4>
-                <img src={exportIcon} alt="Export" style={{ width: '35px', height: '35px', cursor: 'pointer' }} onClick={() => setShowExportModal(true)} />
-              </div>
-              <p>View and manage your saved lists.</p>
-              {lists.map(list => (
-                <div key={list.list_id} className="d-flex justify-content-between align-items-center border rounded p-2 mb-2">
-                  <div className="d-flex align-items-center">
-                    <input
-                       type="checkbox"
-                       className="form-check-input me-2"
-                       checked={selected[list.list_id] || false}
-                       onChange={ (e) => {
-                        setSelected({ ...selected, [list.list_id]: e.target.checked });
-                      }}
-                    />
-                    {list.list_name}
-                  </div>
-                  <img 
-                   src={shareIcon}
-                   alt="Share"
-                   style={{ width: '25px', height: '25px', cursor: 'pointer' }}
-                   onClick={() => {
-                    setSelectedListId(list.list_id);
-                    setSelectedListName(list.list_name);
-                    setShowModal(true);}} 
-                  />
-                </div>
-              ))}
-              <div className="text-end mt-3 d-flex justify-content-end align-items-center gap-2">
-                <img src={editIcon} alt="Edit" style={{ width: '35px', height: '35px', cursor: 'pointer' }} onClick={() => navigate('/list')} />
-                <button className="btn btn-success" onClick={handleSave}>Save</button>
-              </div>
-            </div>
-          </div>
-        </div>
+      {/* My Lists */}
+<div className="col-md-6">
+  <div className="card border-success h-100">
+    <div className="card-body">
+      <div className="d-flex justify-content-between align-items-center mb-2">
+        <h4>My Lists</h4>
+        <img
+          src={exportIcon}
+          alt="Export"
+          style={{ width: '35px', height: '35px', cursor: 'pointer' }}
+          onClick={() => setShowExportModal(true)}
+        />
+      </div>
+      <p>View and manage your saved lists.</p>
 
+      {lists.map(list => (
+        <div key={list.list_id} className="d-flex justify-content-between align-items-center border rounded p-2 mb-2">
+          <div className="d-flex align-items-center">
+            <input
+              type="checkbox"
+              className="form-check-input me-2"
+              checked={selected[list.list_id] || false}
+              onChange={(e) => {
+                setSelected({ ...selected, [list.list_id]: e.target.checked });
+              }}
+            />
+            {list.list_name}
+          </div>
+          <img
+            src={shareIcon}
+            alt="Share"
+            style={{ width: '25px', height: '25px', cursor: 'pointer' }}
+            onClick={() => {
+              setSelectedListId(list.list_id);
+              setSelectedListName(list.list_name);
+              setShowModal(true);
+            }}
+          />
+        </div>
+      ))}
+
+      <div className="d-flex justify-content-between align-items-center mt-3">
+        {/* Delete Button - shown only if at least one checkbox is selected */}
+        {Object.values(selected).some(val => val) && (
+          <button className="btn btn-danger" onClick={handleDelete}>Delete</button>
+        )}
+        <div className="d-flex align-items-center gap-2">
+          <img
+            src={editIcon}
+            alt="Edit"
+            style={{ width: '35px', height: '35px', cursor: 'pointer' }}
+            onClick={() => navigate('/list')}
+          />
+          <button className="btn btn-success" onClick={handleSave}>Save</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+              
         {/* Analytics */}
         <div className="col-md-6">
           <div className="card border-success h-100">

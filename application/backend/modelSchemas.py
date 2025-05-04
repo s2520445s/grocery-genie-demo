@@ -15,7 +15,7 @@ class UserResponse(BaseModel):
     userid: int
     username: str
     email: str
-    createdat: datetime
+    account_creation_date: datetime
     
     class Config:
         from_attributes = True

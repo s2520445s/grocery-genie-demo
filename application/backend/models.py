@@ -78,26 +78,15 @@ class ListItem(Base):
     list = relationship("List", back_populates="items")
 
 
-class User(Base):
-    __tablename__ = "users"
 
-    user_id = Column(Integer, primary_key=True, index=True)
-    username = Column(String)
-    email = Column(String, unique=True, index=True)
-    password_hash = Column(String)
-    account_creation_date = Column(String)
 
-    lists = relationship("List", back_populates="owner")
+#new for anaytics box
 
-class List(Base):
-    __tablename__ = "lists"
+class ActivityLog(Base):
+    __tablename__ = "activity_logs"
 
-    list_id = Column(Integer, primary_key=True, index=True)
-    list_name = Column(String(100))
-    category = Column(String(50))
-    created_at = Column(DateTime, default=datetime.utcnow)
-    completed_at = Column(DateTime, nullable=True)
+    id = Column(Integer, primary_key=True, index=True)
     user_id = Column(Integer, ForeignKey("users.user_id"))
-
-    owner = relationship("User", back_populates="lists")
-
+    action = Column(String, nullable=False)
+    details = Column(String, nullable=False)
+    date = Column(Date, nullable=False)
