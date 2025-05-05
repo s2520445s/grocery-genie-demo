@@ -83,11 +83,15 @@ class ActivityLogCreate(BaseModel):
     details: str
     date: date
 
-class ActivityLogResponse(ActivityLogCreate):
+class ActivityLogResponse(BaseModel):
     id: int
+    user_id: int
+    action: str
+    details: str
+    date: datetime
 
     class Config:
-        orm_mode = True
+        from_attributes = True
 
 class AddressCreate(BaseModel):
     street: str

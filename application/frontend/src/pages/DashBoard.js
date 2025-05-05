@@ -33,7 +33,7 @@ export default function DashboardPage() {
     const userId = localStorage.getItem("userId");
 
     if (!token || !userId) {
-      navigate("/signin");  // or "/login"
+      navigate("/login");
       return;
     }
 
