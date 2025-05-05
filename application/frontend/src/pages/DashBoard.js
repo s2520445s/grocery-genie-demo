@@ -28,6 +28,13 @@ export default function DashboardPage() {
   const [editingListId, setEditingListId] = useState(null);
   const [newListName, setNewListName] = useState('');
 
+  // Helper function to show a notification
+  function showNotification(title, message) {
+    if (Notification.permission === "granted") {
+      new Notification(title, { body: message });
+    }
+  }  
+
   useEffect(() => {
     const token = localStorage.getItem("jwtToken");
     const userId = localStorage.getItem("userId");
@@ -61,6 +68,60 @@ export default function DashboardPage() {
       .then(res => setSharedCount(res.data))
       .catch(err => console.error("Shared list count fetch failed:", err));
   }, [navigate]);
+
+
+  useEffect(() => {
+    // Ask for notification permission
+    Notification.requestPermission().then((permission) => {
+      if (permission !== "granted") {
+        alert("Please enable browser notifications to receive reminders.");
+      }
+    });
+  
+    // Ask for location permission by calling geolocation once
+    if ("geolocation" in navigator) {
+      navigator.geolocation.getCurrentPosition(
+        () => {
+          console.log("Location access granted.");
+        },
+        (error) => {
+          alert("Please allow location access to receive location-based reminders.");
+          console.error("Geolocation error:", error);
+        }
+      );
+    } else {
+      alert("Geolocation is not supported by your browser.");
+    }
+  
+    //const userId = localStorage.getItem("userId");
+    //if (!userId || !("geolocation" in navigator)) return;
+  
+    // Poll location every 60 seconds
+    /*const interval = setInterval(() => {
+      navigator.geolocation.getCurrentPosition(async (position) => {
+        try {
+          const res = await fetch("http://localhost:8000/location-check/", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              user_id: parseInt(userId),
+              latitude: position.coords.latitude,
+              longitude: position.coords.longitude,
+            }),
+          });
+          const data = await res.json();
+          data.triggered_reminders.forEach((reminder) => {
+            showNotification("📍 Grocery Reminder", reminder.message || "You have a nearby task!");
+          });
+        } catch (err) {
+          console.error("Location check failed", err);
+        }
+      });
+    }, 60000); // every 60 seconds  */
+  
+    return () => clearInterval(interval);
+  }, []);
+  
 
 
   const handleSignOut = () => {
