@@ -9,13 +9,14 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.orm import Session
 from passlib.context import CryptContext
+import openai
 
 from routes.lists import router as list_router
 from routes.share import share_router
 from models import User, List, ListItem, Address, ActivityLog
 from schemas import (
     SignInResponse, UserCreate, UserResponse, UserSignIn,
-    ListCreate, ListResponse, AddressCreate
+    ListCreate, ListResponse, AddressCreate, PromptRequest
 )
 from activity_log import activity_log_router
 from dependencies import get_db
@@ -191,3 +192,44 @@ def log_user_action(db: Session, user_id: int, action: str, details: str):
     )
     db.add(log)
     db.commit()
+
+
+
+openAiApiKey = os.getenv("OPEN_AI_API_KEY")
+if not openAiApiKey:
+    raise ValueError("OpenAI API key is missing or invalid.")
+
+@app.post("/api/generate-ai-list")
+async def ai_chat_from_gpt(request: PromptRequest):
+    system_prompt = (
+        "You are a baking assistant. Always return a list of ingredients or steps based on the user's prompt.\n"
+        "- Only respond with bullet points using hyphens (-).\n"
+        "- Use whole numbers (integers) for all quantities (e.g., 1, 2, 3).\n"
+        "- Do NOT include units like 1.5, ¾, or 2.25 — always round to nearest integer.\n"
+        "- Do NOT explain anything — just return the list."
+    )
+
+    wrapped_user_prompt = f'The user said: "{request.prompt}".\nRespond with a list only.'
+
+    client = openai.OpenAI(api_key=openAiApiKey)
+    
+    try:
+        response = client.chat.completions.create(
+            model="gpt-4",
+            messages=[
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": wrapped_user_prompt}
+            ],
+            max_tokens=300,
+            temperature=0.3,
+        )
+        
+        # Extract the content from the response
+        ai_response = response.choices[0].message.content
+        
+        # Return a proper JSON response
+        print("Ai_response: " + ai_response)
+        return ai_response
+        
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))

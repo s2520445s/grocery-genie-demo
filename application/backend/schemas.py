@@ -120,3 +120,7 @@ class TokenData(BaseModel):
 
 class RenameListRequest(BaseModel):
     new_name: str
+
+
+class PromptRequest(BaseModel):
+    prompt: str

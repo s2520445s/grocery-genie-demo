@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Modal from 'react-bootstrap/Modal';
+import Form from 'react-bootstrap/Form';
 import Button from 'react-bootstrap/Button';
 import jsPDF from 'jspdf';
 import axios from 'axios';
@@ -27,6 +28,11 @@ export default function DashboardPage() {
   const [sharedCount, setSharedCount] = useState(0);
   const [editingListId, setEditingListId] = useState(null);
   const [newListName, setNewListName] = useState('');
+  const [showAIModal, setShowAIModal] = useState(false);
+  const [prompt, setPrompt] = useState('');
+  const [aiResponse, setAiResponse] = useState('');
+  const [savedLists, setSavedLists] = useState([]);
+  const [showResponseModal, setShowResponseModal] = useState(false);
 
   // Helper function to show a notification
   function showNotification(title, message) {
@@ -51,7 +57,7 @@ export default function DashboardPage() {
       .then(res => setLists(res.data))
       .catch(err => {
         console.error("List fetch failed:", err);
-        navigate("/signin");
+        navigate("/login");
       });
 
     // fetch activity logs
@@ -68,6 +74,7 @@ export default function DashboardPage() {
       .then(res => setSharedCount(res.data))
       .catch(err => console.error("Shared list count fetch failed:", err));
   }, [navigate]);
+
 
 
   useEffect(() => {
@@ -122,6 +129,7 @@ export default function DashboardPage() {
  //   return () => clearInterval(interval);
   }, []);
   
+
 
 
   const handleSignOut = () => {
@@ -233,6 +241,51 @@ export default function DashboardPage() {
 
     setShowExportModal(false);
   };
+
+  const promptBackendHandle = async () => {
+    try {
+      const res = await fetch("http://localhost:8000/api/generate-ai-list", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ prompt })
+      });
+
+      const data = await res.json();
+      setAiResponse(data);
+      setShowResponseModal(true);
+      setShowAIModal(false);
+    } catch (err) {
+      console.error("Failed to generate AI suggestions:", err);
+    }
+  };
+
+  const handleSaveList = () => {
+    if (!aiResponse) return;
+    
+    const newList = {
+      list_id: Date.now(), // Temporary ID
+      list_name: `AI Generated - ${new Date().toLocaleString()}`,
+      items: aiResponse.split('\n').filter(line => line.trim()).map(line => ({
+        item_name: line.replace(/^- /, '').trim(),
+        quantity: 1,
+        priority: 'medium',
+        category: 'other'
+      })),
+      completed: false
+    };
+    
+    setLists([...lists, newList]);
+    setShowResponseModal(false);
+    setAiResponse('');
+  };
+
+  const handleDeleteResponse = () => {
+    setAiResponse('');
+    setShowResponseModal(false);
+  };
+
   const updateListName = async (listId) => {
     const token = localStorage.getItem("jwtToken");
     try {
@@ -271,7 +324,7 @@ export default function DashboardPage() {
         axios.delete(`http://localhost:8000/api/lists/${id}`, {
           headers: { Authorization: `Bearer ${token}` }
         })
-      ));
+      ))
 
       const updatedLists = lists.filter(list => !selectedIds.includes(list.list_id.toString()));
       setLists(updatedLists);
@@ -331,7 +384,7 @@ export default function DashboardPage() {
           <div className="card text-center border-success shadow-sm">
             <div className="card-body">
               <h6 className="text-muted">My Total Lists</h6>
-              <h3 className="text-success">{lists.length}</h3>
+              <h3 className="text-success">{lists.length + savedLists.length}</h3>
             </div>
           </div>
         </div>
@@ -386,7 +439,6 @@ export default function DashboardPage() {
                           {list.list_name}
                         </span>
                       )}
-
                     </div>
                     <img
                       src={shareIcon}
@@ -403,7 +455,6 @@ export default function DashboardPage() {
               </div>
 
               <div className="d-flex justify-content-between align-items-center mt-3">
-                {/* Delete Button - shown only if at least one checkbox is selected */}
                 {Object.values(selected).some(val => val) && (
                   <button className="btn btn-danger" onClick={handleDelete}>Delete</button>
                 )}
@@ -420,8 +471,6 @@ export default function DashboardPage() {
             </div>
           </div>
         </div>
-
-
 
         {/* Analytics */}
         <div className="col-md-6">
@@ -455,12 +504,12 @@ export default function DashboardPage() {
             <div className="card-body">
               <h4>Smart List Assistant</h4>
               <p>Use AI to generate your list quickly.</p>
-              <div className="mb-2">
+              {/* <div className="mb-2">
                 <button className="btn btn-outline-success btn-sm w-100" onClick={() => setShowPhotoModal(true)}>Generate from Photo</button>
                 <p className="text-muted small">Use a photo of your fridge or receipt to generate a list.</p>
-              </div>
+              </div> */}
               <div>
-                <button className="btn btn-outline-success btn-sm w-100">Get Smart Suggestions</button>
+                <button className="btn btn-outline-success btn-md w-100" onClick={() => setShowAIModal(true)}>Get Smart Suggestions</button>
                 <p className="text-muted small">AI-suggested items based on your usage, habits, and location.</p>
               </div>
             </div>
@@ -481,6 +530,52 @@ export default function DashboardPage() {
           </div>
         </div>
       </div>
+
+      {/* Saved AI Lists Section */}
+      {savedLists.length > 0 && (
+        <div className="row mt-4">
+          <div className="col-12">
+            <div className="card border-success">
+              <div className="card-body">
+                <h4>AI Generated Lists</h4>
+                <div style={{ maxHeight: '300px', overflowY: 'auto' }}>
+                  {savedLists.map((list, index) => (
+                    <div key={index} className="border rounded p-2 mb-2">
+                      <div className="d-flex justify-content-between align-items-center">
+                        <h5>{list.list_name}</h5>
+                        <div>
+                          <button 
+                            className="btn btn-sm btn-outline-danger me-2"
+                            onClick={() => {
+                              setSavedLists(savedLists.filter((_, i) => i !== index));
+                            }}
+                          >
+                            Delete
+                          </button>
+                          <button 
+                            className="btn btn-sm btn-outline-success"
+                            onClick={() => {
+                              // Implement functionality to use this list
+                              alert(`Using list: ${list.list_name}`);
+                            }}
+                          >
+                            Use List
+                          </button>
+                        </div>
+                      </div>
+                      <ul>
+                        {list.items.map((item, i) => (
+                          <li key={i}>{item.item_name}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Share Modal */}
       <Modal show={showModal} onHide={() => setShowModal(false)} centered>
@@ -518,6 +613,51 @@ export default function DashboardPage() {
             <Button variant="outline-secondary" onClick={() => setShowPhotoModal(false)}>Cancel</Button>
           </div>
         </Modal.Body>
+      </Modal>
+
+      {/* AI Prompt Modal */}
+      <Modal show={showAIModal} onHide={() => setShowAIModal(false)} centered>
+        <Modal.Header closeButton>
+          <Modal.Title>Smart Suggestions</Modal.Title>
+        </Modal.Header>
+        <Modal.Body>
+          <p>Generate a list by entering a prompt below:</p>
+          <Form.Group>
+            <Form.Control
+              type="text"
+              placeholder="Enter a prompt..."
+              value={prompt}
+              onChange={(e) => setPrompt(e.target.value)}
+              className="form-control"
+            />
+          </Form.Group>
+        </Modal.Body>
+        <Modal.Footer>
+          <Button variant="secondary" onClick={() => setShowAIModal(false)}>
+            Close
+          </Button>
+          <Button variant="success" onClick={promptBackendHandle}>
+            Generate Suggestions
+          </Button>
+        </Modal.Footer>
+      </Modal>
+
+      {/* AI Response Modal */}
+      <Modal show={showResponseModal} onHide={() => setShowResponseModal(false)} centered size="lg">
+        <Modal.Header closeButton>
+          <Modal.Title>AI Generated List</Modal.Title>
+        </Modal.Header>
+        <Modal.Body style={{ whiteSpace: 'pre-line', minHeight: '200px' }}>
+          {aiResponse}
+        </Modal.Body>
+        <Modal.Footer>
+          <Button variant="danger" onClick={handleDeleteResponse}>
+            Delete
+          </Button>
+          <Button variant="success" onClick={handleSaveList}>
+            Save to Dashboard
+          </Button>
+        </Modal.Footer>
       </Modal>
     </div>
   );
