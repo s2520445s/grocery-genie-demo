@@ -2,8 +2,6 @@ from sqlalchemy import Column, Integer, String, DateTime, Float, ForeignKey, Boo
 from database import Base
 from datetime import datetime, timedelta
 from sqlalchemy.orm import relationship
-from database import Base
-from datetime import datetime
 
 
 class Location(Base):
@@ -46,6 +44,7 @@ class Address(Base):
     user = relationship("User", back_populates="address")
     location = relationship("Location", back_populates="address", uselist=False)
 
+
 class User(Base):
     __tablename__ = "users"
 
@@ -58,6 +57,7 @@ class User(Base):
     address = relationship("Address", back_populates="user")
 
      activity_logs = relationship("ActivityLog", back_populates="user")
+     addresses = relationship("Address", back_populates="user")
 
 class List(Base):
     __tablename__ = "lists"
@@ -66,6 +66,7 @@ class List(Base):
     list_name = Column(String)
     category = Column(String)
     shared = Column(Boolean, default=False)
+    completed = Column(Boolean, default=False)
     notification_radius = Column(Float)
     notifications_per_day = Column(Integer)
     expiry_date = Column(Date)
@@ -76,7 +77,6 @@ class List(Base):
 
     user = relationship("User", foreign_keys=[user_id])
     creator = relationship("User", foreign_keys=[creator_user_id])
-
     items = relationship("ListItem", back_populates="list", cascade="all, delete-orphan")
 
 
