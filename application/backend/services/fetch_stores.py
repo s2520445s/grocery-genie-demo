@@ -4,6 +4,8 @@ import httpx
 from models import Store
 from sqlalchemy.orm import Session
 
+#TODO Check stores table in database 
+
 YELP_KEY = os.getenv("YELP_KEY")
 YELP_API_URL = "https://api.yelp.com/v3/businesses/search"
 
@@ -16,7 +18,7 @@ async def fetch_and_save_stores(latitude: float, longitude: float, location_id: 
         "latitude": latitude,
         "longitude": longitude,
         "radius": radius_meters,
-        "limit": 10,
+        "limit": 5,
         "sort_by": "distance"
     }
 
@@ -41,6 +43,8 @@ async def fetch_and_save_stores(latitude: float, longitude: float, location_id: 
         rating = b.get("rating", 0)
         distance = b.get("distance", 0)
 
+        #algorithm to rate stores
+        # TODO add algo explanation 
         normalized_rating = (rating - 1) / 4
         normalized_distance = distance / max_distance
         score = round((0.7 * normalized_rating) + (0.3 * (1 - normalized_distance)), 4)

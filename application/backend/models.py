@@ -5,28 +5,30 @@ from sqlalchemy.orm import relationship
 
 
 class Location(Base):
-    __tablename__ = "locations"
+    __tablename__ = "location"
 
     location_id = Column(Integer, primary_key=True)
     latitude = Column(Float)
     longitude = Column(Float)
-    address_id = Column(Integer, ForeignKey("address.address_id"))  # Foreign key to address
+    address_id = Column(Integer, ForeignKey("address.address_id"))
     user_id = Column(Integer, ForeignKey("users.user_id"))
-    address = relationship("Address", back_populates="locations")
+    address = relationship("Address", back_populates="location")
 
     user = relationship("User", foreign_keys=[user_id])
 
 class Store(Base):
     __tablename__ = "stores"
 
-    stores_id = Column(Integer, primary_key=True, index=True)
-    store_name = Column(String)
-    location = Column(String)
-    store_type = Column(String)
-    yelp_rating = Column(Float)
-    internal_rating = Column(Float)
-    user_id = Column(Integer, ForeignKey("users.user_id"))
-    location_id = Column(Integer, ForeignKey("locations.location_id"))
+    store_id = Column(Integer, primary_key=True, index=True)
+    store_name = Column(String, nullable=False)
+    yelp_rating = Column(Float, nullable=True)
+    internal_rating = Column(Float, nullable=True)
+    geofence_radius_km = Column(Float, nullable=True)
+
+    user_id = Column(Integer, ForeignKey("users.user_id"), nullable=False)
+    location_id = Column(Integer, ForeignKey("location.location_id"), nullable=False, unique=True)
+    address_id_fk = Column(Integer, ForeignKey("address.address_id"), nullable=False)
+
 
 
 class Address(Base):
@@ -37,22 +39,22 @@ class Address(Base):
     city = Column(String)
     state = Column(String)
     zip_code = Column(String)
-
-    locations = relationship("Location", back_populates="address")
-
     user_id = Column(Integer, ForeignKey("users.user_id"))
-    user = relationship("User", back_populates="addresses", foreign_keys=[user_id])
+    
+    user = relationship("User", back_populates="address")
+    location = relationship("Location", back_populates="address", uselist=False)
 
 
 class User(Base):
-     __tablename__ = "users"
- 
-     user_id = Column(Integer, primary_key=True, index=True)
-     username = Column(String, index=True)
-     email = Column(String, unique=True, index=True)
-     password_hash = Column(String)
-     account_creation_date = Column(DateTime, default=datetime.utcnow)
-     location = Column(Integer)
+    __tablename__ = "users"
+
+    user_id = Column(Integer, primary_key=True, index=True)
+    username = Column(String, index=True)
+    email = Column(String, unique=True, index=True)
+    password_hash = Column(String)
+    account_creation_date = Column(DateTime, default=datetime.utcnow)
+    location = Column(Integer)
+    address = relationship("Address", back_populates="user")
 
      activity_logs = relationship("ActivityLog", back_populates="user")
      addresses = relationship("Address", back_populates="user")

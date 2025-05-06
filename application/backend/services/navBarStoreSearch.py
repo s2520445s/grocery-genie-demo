@@ -5,8 +5,8 @@ from dotenv import load_dotenv
 from opencage.geocoder import OpenCageGeocode
 import requests
 import json
-router = APIRouter()
 
+router = APIRouter()
 load_dotenv()
 OPENCAGE_KEY = os.getenv("OPENCAGE_KEY")
 YELP_KEY = os.getenv("YELP_KEY")
