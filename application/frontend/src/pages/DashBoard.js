@@ -557,6 +557,7 @@ export default function DashboardPage() {
   const [newListName, setNewListName] = useState('');
   const [showAIModal, setShowAIModal] = useState(false);
   const [prompt, setPrompt] = useState('');
+  const [savedAddress, setSavedAddress] = useState(null);
   const [aiResponse, setAiResponse] = useState('');
   const [savedLists, setSavedLists] = useState([]);
   const [showResponseModal, setShowResponseModal] = useState(false);
@@ -574,7 +575,10 @@ export default function DashboardPage() {
     axios.get(`http://127.0.0.1:8000/api/lists/user/${userId}`, {
       headers: { Authorization: `Bearer ${token}` }
     })
-      .then(res => setLists(res.data))
+      .then(res => {
+        const incomplete = res.data.filter(list => list.completed === false);
+        setLists(incomplete);
+      })
       .catch(err => {
         console.error("List fetch failed:", err);
         navigate("/login");
@@ -593,6 +597,18 @@ export default function DashboardPage() {
     })
       .then(res => setSharedCount(res.data))
       .catch(err => console.error("Shared list count fetch failed:", err));
+
+    // fetch user's saved addresses
+    axios.get(`http://127.0.0.1:8000/api/address/${userId}`, {
+      headers: { Authorization: `Bearer ${token}` }
+    })
+      .then(res => {
+        if (res.data.length > 0) {
+          setSavedAddress(res.data[res.data.length - 1]); // get most recent
+        }
+      })
+      .catch(err => console.error("Address fetch failed:", err));
+
   }, [navigate]);
 
   const handleSignOut = () => {
@@ -600,21 +616,48 @@ export default function DashboardPage() {
     navigate('/login');
   };
 
-  const handleSave = () => {
+  const handleSave = async () => {
+    const token = localStorage.getItem("jwtToken");
+    const userId = localStorage.getItem("userId");
+
+    const selectedIds = Object.keys(selected).filter(id => selected[id]);
     const updatedLists = lists.map(list =>
       selected[list.list_id] ? { ...list, completed: true } : list
     );
     setLists(updatedLists);
-    const newActivities = Object.keys(selected)
-      .filter(id => selected[id])
-      .map(id => ({
-        date: new Date().toISOString().slice(0, 10),
-        action: 'Completed List',
-        details: `"${lists.find(l => l.list_id === parseInt(id))?.list_name}"`
-      }));
+
+    const newActivities = [];
+
+    for (let id of selectedIds) {
+      try {
+        // Mark as completed in DB
+        await axios.patch(`http://localhost:8000/api/lists/${id}/complete`, null, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+
+        // Log to activity table
+        await axios.post(`http://localhost:8000/activity_log/${userId}`, {
+          action: "Completed List",
+          details: `"${lists.find(l => l.list_id === parseInt(id))?.list_name}" marked complete`,
+          date: new Date().toISOString().slice(0, 10)
+        });
+
+        // Push to frontend activityLog
+        newActivities.push({
+          date: new Date().toISOString().slice(0, 10),
+          action: "Completed List",
+          details: `"${lists.find(l => l.list_id === parseInt(id))?.list_name}"`
+        });
+
+      } catch (err) {
+        console.error(`Failed to complete list ${id}:`, err);
+      }
+    }
+
     setActivityLog([...activityLog, ...newActivities]);
     setSelected({});
   };
+
 
   const confirmShare = async () => {
     if (!shareTarget.trim()) return;
@@ -985,13 +1028,28 @@ export default function DashboardPage() {
             <div className="card-body text-center">
               <div className="d-flex justify-content-between align-items-center mb-2">
                 <h5 className="card-title mb-0">Saved Address</h5>
-                <img src={editIcon} alt="Edit Address" style={{ width: '35px', height: '35px', cursor: 'pointer' }} onClick={() => navigate('/address')} />
+                <img
+                  src={editIcon}
+                  alt="Edit Address"
+                  style={{ width: '35px', height: '35px', cursor: 'pointer' }}
+                  onClick={() => navigate('/address')}
+                />
               </div>
-              <p className="text-muted mb-0">123 Main St</p>
-              <p className="text-muted mb-0">San Francisco, CA 94105</p>
+              {savedAddress ? (
+                <>
+                  <p className="text-muted mb-0">{savedAddress.street}</p>
+                  <p className="text-muted mb-0">
+                    {savedAddress.city}, {savedAddress.state} {savedAddress.zip_code}
+                  </p>
+                </>
+              ) : (
+                <p className="text-muted">No address saved yet.</p>
+              )}
             </div>
+
           </div>
         </div>
+
       </div>
 
       {/* Saved AI Lists Section */}

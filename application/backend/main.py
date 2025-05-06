@@ -4,7 +4,7 @@ import jwt
 import asyncio
 
 from dotenv import load_dotenv
-from fastapi import FastAPI, Depends, HTTPException, APIRouter, status
+from fastapi import FastAPI, Depends, HTTPException, APIRouter, status, Body
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.orm import Session
@@ -13,10 +13,11 @@ import openai
 
 from routes.lists import router as list_router
 from routes.share import share_router
-from models import User, List, ListItem, Address, ActivityLog
+from typing import List
+from models import User, List as ListModel, ListItem, Address, ActivityLog
 from schemas import (
     SignInResponse, UserCreate, UserResponse, UserSignIn,
-    ListCreate, ListResponse, AddressCreate, PromptRequest
+    ListCreate, ListResponse, AddressCreate, AddressResponse
 )
 from activity_log import activity_log_router
 from dependencies import get_db
@@ -126,10 +127,31 @@ def get_db():
     finally:
         db.close()
 
+@app.post("/api/address")
+def create_address(address_data: AddressCreate, db: Session = Depends(get_db),
+                    current_user: User = Depends(get_current_user)):
+    new_address = Address(
+        street=address_data.street,
+        city=address_data.city,
+        state=address_data.state,
+        zip_code=address_data.zip_code,
+        user_id=current_user.user_id  
+    )
+    db.add(new_address)
+    db.commit()
+    db.refresh(new_address)
+    return {"message": "Address added", "address_id": new_address.address_id}
+
+@app.get("/api/address/{user_id}", response_model=List[AddressResponse])
+def get_addresses(user_id: int, db: Session = Depends(get_db)):
+    addresses = db.query(Address).filter(Address.user_id == user_id).all()
+    if not addresses:
+        raise HTTPException(status_code=404, detail="No addresses found for this user")
+    return addresses
 
 @app.post("/api/lists", response_model=ListResponse)
 def create_list(list_data: ListCreate, db: Session = Depends(get_db)):
-    new_list = List(
+    new_list = ListModel(
         list_name=list_data.list_name,
         category=list_data.category,
         user_id=list_data.user_id,
@@ -159,14 +181,14 @@ def create_list(list_data: ListCreate, db: Session = Depends(get_db)):
 
 @app.get("/api/lists/user/{user_id}", response_model=list[ListResponse])
 def get_user_lists(user_id: int, db: Session = Depends(get_db)):
-    return db.query(List).filter(List.user_id == user_id).all()
+    return db.query(ListModel).filter(ListModel.user_id == user_id).all()
 
 
 
 # new
 @app.delete("/api/lists/{list_id}")
 def delete_list(list_id: int, db: Session = Depends(get_db)):
-    db_list = db.query(List).filter(List.list_id == list_id).first()
+    db_list = db.query(ListModel).filter(ListModel.list_id == list_id).first()
     if not db_list:
         raise HTTPException(status_code=404, detail="List not found")
     

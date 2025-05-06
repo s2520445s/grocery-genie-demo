@@ -28,11 +28,25 @@ class SignInResponse(BaseModel):
     token: str
     user: UserResponse
 
-class UserAddressAdd(BaseModel):
+class AddressCreate(BaseModel):
     street: str
     city: str
     state: str
     zip_code: str
+
+    class Config:
+        orm_mode = True
+        from_attributes = True
+
+class AddressResponse(BaseModel):
+    address_id: int
+    street: str
+    city: str
+    state: str
+    zip_code: str
+
+    class Config:
+        from_attributes = True
 
 # List and item schemas
 class ListItemCreate(BaseModel):
@@ -72,6 +86,7 @@ class ListResponse(BaseModel):
     expiry_date: Optional[datetime]
     items: List[ListItemResponse]
     creator_user_id: Optional[int] = None
+    completed: Optional[bool] = False
 
     class Config:
         from_attributes = True

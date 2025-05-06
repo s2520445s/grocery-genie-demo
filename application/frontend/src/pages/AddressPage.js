@@ -105,7 +105,11 @@ export default function AddressesPage() {
     };
   
     try {
-      const res = await axios.post("http://127.0.0.1:8000/api/address", payload); // update if deployed
+      const res = await axios.post("http://127.0.0.1:8000/api/address", payload, {
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      });
       alert(res.data.message || "Address saved!");
   
       if (editingAddressId !== null) {
