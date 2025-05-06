@@ -11,10 +11,12 @@ class AddressCreate(BaseModel):
     city: str
     state: str
     zip_code: str
+    user_id: int
 
-@router.post("/address")
+@router.post("/api/address")
 def create_address(address: AddressCreate, db: Session = Depends(get_db)):
     # Normalize input for matching
+    user_id = address.user_id
     street = address.street.strip()
     city = address.city.strip()
     state = address.state.strip().upper()
@@ -39,7 +41,8 @@ def create_address(address: AddressCreate, db: Session = Depends(get_db)):
         street=street,
         city=city,
         state=state,
-        zip_code=zip_code
+        zip_code=zip_code,
+        user_id=user_id
     )
     db.add(new_address)
     db.commit()

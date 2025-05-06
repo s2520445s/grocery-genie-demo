@@ -1,4 +1,4 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, constr
 from datetime import datetime
 
 class UserCreate(BaseModel):
@@ -33,5 +33,8 @@ class LocationResponse(BaseModel):
     class Config:
         orm_mode = True
 
-
-
+class AddressCreate(BaseModel):
+    street: constr(strip_whitespace=True, min_length=3)
+    city: constr(strip_whitespace=True, min_length=2)
+    state: constr(strip_whitespace=True, min_length=2)
+    zip_code: constr(regex=r'^\d{5}$')

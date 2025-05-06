@@ -13,8 +13,6 @@ import ListPage from './pages/ListPage';
 import ContactPage from './pages/Contact';
 import DashBoard from './pages/DashBoard';
 
-
-
 function App() {
   return (
     <div className="App">
@@ -22,9 +20,7 @@ function App() {
         <Router>
         <Navbar />
         <Routes>
-
-        <Route path="/" element={<Home />} />
-
+          <Route path="/" element={<Home />} />
           <Route path="/login" element={<SignInPage />} />
           <Route path="/signup" element={<SignUpPage />} /> 
           <Route path="/features" element={<FeaturesPage />} />

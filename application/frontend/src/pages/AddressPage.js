@@ -30,7 +30,7 @@ export default function AddressesPage() {
       setButtonValue("Sign Up");
     }
 }, []);
-
+  
 
   const handleNextOrSave = () => {
     if (!token) {
@@ -53,6 +53,7 @@ export default function AddressesPage() {
     state: "",
     zip: "",
     type: "home",
+    user_id: parseInt(localStorage.getItem("userId")),
   });
 
   const [addresses, setAddresses] = useState([
@@ -96,17 +97,27 @@ export default function AddressesPage() {
   const handleAddAddress = async (e) => {
     e.preventDefault();
     if (!validateInputs()) return;
+
+    //const user_id = localStorage.getItem("userId")
   
     const payload = {
       street: newAddress.address.trim(),
       city: newAddress.city.trim(),
       state: newAddress.state.trim(),
-      zip_code: newAddress.zip.trim()
+      zip_code: newAddress.zip.trim(),
+      user_id: newAddress.user_id
+
     };
-  
+    
     try {
-      const res = await axios.post("http://localhost:8000/address", payload); // update if deployed
+      const res = await axios.post("http://127.0.0.1:8000/api/address", payload, {
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      });
       alert(res.data.message || "Address saved!");
+      console.log("this is the user id " + parseInt(localStorage.getItem("userId")))
+      
   
       if (editingAddressId !== null) {
         setAddresses((prev) =>
@@ -138,6 +149,7 @@ export default function AddressesPage() {
         state: "",
         zip: "",
         type: "home",
+        user_id: parseInt(localStorage.getItem("user_id")),
       });
       setIsAddModalOpen(false);
       setErrors({});

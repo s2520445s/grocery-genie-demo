@@ -6,7 +6,7 @@ import httpx
 import os
 from dependencies import get_db
 
-
+# TODO delete this file 
 router = APIRouter(tags=["Yelp"])
 
 YELP_KEY = os.getenv("YELP_KEY")
@@ -93,22 +93,3 @@ async def get_nearby_grocery_stores(location_id: int, radius_miles: int = 5, db:
     results.sort(key=lambda x: x["score"], reverse=True)
 
     return {"results": results}
-
-# Search end point for stores
-@router.get("/search-stores")
-def search_stores(query: str = "", db: Session = Depends(get_db)):
-    # Search for stores by name (case-insensitive), sort by rating desc
-    q = db.query(Store)
-    if query:
-        q = q.filter(Store.store_name.ilike(f"%{query}%"))
-    stores = q.order_by(Store.rating.desc()).all()
-
-    return [
-        {
-            "store_name": s.store_name,
-            "address": s.location,
-            "rating": s.rating,
-            "store_type": s.store_type
-        }
-        for s in stores
-    ]
