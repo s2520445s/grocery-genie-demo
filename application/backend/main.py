@@ -19,9 +19,10 @@ from schemas import (
 )
 from activity_log import activity_log_router
 from dependencies import get_db
-from services.geocode import geocode_address
+from services.geocode_services.geocode import geocode_address
 from services.navBarStoreSearch import router as store_search_router
-from services.yelp import router as yelp_router
+from services.geocode_services.postStores import router as postStores 
+#from services.yelp import router as yelp_router
 from services.locations import router as location_router
 from services.addresses import router as address_router
 from mockServices.navBarStoreSearch import router as nav_bar_router
@@ -29,6 +30,7 @@ from database import Base, SessionLocal
 
 app = FastAPI()
 
+app.include_router(postStores)
 app.include_router(store_search_router)
 app.include_router(address_router)
 app.include_router(nav_bar_router)

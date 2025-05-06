@@ -11,6 +11,15 @@ class UserCreate(BaseModel):
     email: str
     password: str
 
+class StoreCreate(BaseModel):
+    store_name: str
+    yelp_rating: Optional[float] = None
+    internal_rating: Optional[float] = None
+    geofence_radius_km: Optional[float] = None
+    user_id: int
+    location_id: int
+    address_id_fk: int
+
 class UserSignIn(BaseModel):
     email: str
     password: str

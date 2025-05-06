@@ -1,14 +1,11 @@
-# main.py
-from fastapi import FastAPI
-from pydantic import BaseModel
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker, declarative_base
-import jwt
+import os
+from dotenv import load_dotenv
 
-app = FastAPI()
+load_dotenv()
 
-
-DATABASE_URL = "postgresql://grocery_user:123123@54.176.186.232:5432/grocery_genie_db"
+DATABASE_URL = os.getenv("DATABASE_URL")
 engine = create_engine(DATABASE_URL)
 
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)

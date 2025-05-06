@@ -6,6 +6,7 @@ from models import User
 from jose import JWTError, jwt
 import os
 from dotenv import load_dotenv
+from database import get_db
 
 load_dotenv()
 
@@ -13,13 +14,6 @@ SECRET_KEY = os.getenv("SECRET_KEY")
 ALGORITHM = "HS256"
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="token")
-
-def get_db():
-    db = SessionLocal()
-    try:
-        yield db
-    finally:
-        db.close()
 
 def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(get_db)) -> User:
     try:
