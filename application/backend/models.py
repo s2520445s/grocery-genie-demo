@@ -40,7 +40,9 @@ class Address(Base):
     city = Column(String)
     state = Column(String)
     zip_code = Column(String)
+    user_id = Column(Integer, ForeignKey("users.user_id"))
     
+    user = relationship("User", back_populates="address")
     location = relationship("Location", back_populates="address", uselist=False)
 
 class User(Base):
@@ -52,6 +54,7 @@ class User(Base):
     password_hash = Column(String)
     account_creation_date = Column(DateTime, default=datetime.utcnow)
     location = Column(Integer)
+    address = relationship("Address", back_populates="user")
 
 
 class List(Base):

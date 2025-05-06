@@ -24,6 +24,7 @@ mock_reminders = [
     }
 ]
 
+
 def haversine(lat1, lon1, lat2, lon2):
     R = 6371e3  # Earth radius in meters
     φ1 = radians(lat1)

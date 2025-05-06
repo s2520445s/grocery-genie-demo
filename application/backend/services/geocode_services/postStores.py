@@ -25,6 +25,7 @@ def calculate_internal_rating(rating, distance, max_distance):
 
 @router.post("/api/PostUserStores")
 async def post_user_stores(user_id: int, address_id: int, db: Session = Depends(get_db)):
+    
     # get  zipcode from the address table
     address = db.query(Address).filter(Address.address_id == address_id).first()
     if not address:

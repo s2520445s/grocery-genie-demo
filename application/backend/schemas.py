@@ -42,6 +42,7 @@ class UserAddressAdd(BaseModel):
     city: str
     state: str
     zip_code: str
+    user_id: int
 
 # List and item schemas
 class ListItemCreate(BaseModel):
@@ -103,6 +104,7 @@ class AddressCreate(BaseModel):
     city: str
     state: str
     zip_code: str
+    user_id: int
 
     class Config:
         orm_mode = True

@@ -119,7 +119,7 @@ export default function DashboardPage() {
       });
     }, 60000); // every 60 seconds  */
   
-    return () => clearInterval(interval);
+ //   return () => clearInterval(interval);
   }, []);
   
 
