@@ -98,6 +98,7 @@ class AddressCreate(BaseModel):
     city: str
     state: str
     zip_code: str
+    user_id: int
 
     class Config:
         orm_mode = True
@@ -109,3 +110,7 @@ class TokenData(BaseModel):
 
 class RenameListRequest(BaseModel):
     new_name: str
+
+
+class PromptRequest(BaseModel):
+    prompt: str
