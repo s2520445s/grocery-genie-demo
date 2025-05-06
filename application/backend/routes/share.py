@@ -1,8 +1,9 @@
 from fastapi import APIRouter, HTTPException, Depends
 from sqlalchemy.orm import Session
-from models import User, List, ListItem
+from models import User, List, ListItem, ActivityLog
 from database import get_db
 from pydantic import BaseModel
+from datetime import datetime
 
 router = APIRouter()
 
@@ -46,14 +47,18 @@ def share_list(payload: ShareRequest, db: Session = Depends(get_db)):
             list_id=new_list.list_id
         )
         db.add(new_item)
-    
+
+    # Log the share activity
+    activity = ActivityLog(
+        user_id=original_list.user_id,
+        action="share",
+        details=f"Shared list '{original_list.list_name}' with {recipient.email}",
+        date=datetime.utcnow()
+    )
+    db.add(activity)
     db.commit()
 
     return {"message": f"List '{original_list.list_name}' shared successfully with {recipient.email}"}
 
-@router.get("/api/lists/shared/count/{user_id}")
-def count_shared_lists(user_id: int, db: Session = Depends(get_db)):
-    count = db.query(List).filter(List.user_id == user_id, List.shared == True).count()
-    return count
 
 share_router = router

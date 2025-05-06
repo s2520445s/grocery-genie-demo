@@ -1,5 +1,5 @@
 import os
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 import jwt
 import asyncio
 
@@ -39,6 +39,8 @@ app.include_router(share_router)
 app.include_router(list_router)
 app.include_router(list_router, prefix="/api")
 app.include_router(geofence_router)
+app.include_router(activity_log_router, prefix="/api")
+
 
 #frontend connection
 app.add_middleware(
@@ -63,13 +65,6 @@ def create_access_token(data: dict, expires_delta: timedelta = timedelta(hours=1
     expire = datetime.utcnow() + expires_delta
     to_encode.update({"exp": expire})
     return jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
-
-def get_db():
-    db = SessionLocal()
-    try:
-        yield db
-    finally:
-        db.close()
 
 # auth: current user from token
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="token")
@@ -162,6 +157,7 @@ def create_list(list_data: ListCreate, db: Session = Depends(get_db)):
         db.add(db_item)
 
     db.commit()
+    log_user_action(db, user_id=list_data.user_id, action="Created List", details=f'"{list_data.list_name}"')
     return new_list
 
 
@@ -177,9 +173,21 @@ def delete_list(list_id: int, db: Session = Depends(get_db)):
     db_list = db.query(List).filter(List.list_id == list_id).first()
     if not db_list:
         raise HTTPException(status_code=404, detail="List not found")
+    
+    user_id = db_list.user_id
+    list_name = db_list.list_name
     db.delete(db_list)
     db.commit()
+
+    log_user_action(db, user_id=user_id, action="Deleted List", details=f'"{list_name}"')
     return {"message": "List deleted"}
 
-
-
+def log_user_action(db: Session, user_id: int, action: str, details: str):
+    log = ActivityLog(
+        user_id=user_id,
+        action=action,
+        details=details,
+        date=date.today()
+    )
+    db.add(log)
+    db.commit()

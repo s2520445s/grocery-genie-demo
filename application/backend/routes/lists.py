@@ -117,10 +117,37 @@ def delete_list(list_id: int, db: Session = Depends(get_db)):
 
     return {"message": f"List '{list_name}' deleted successfully"}
 
+@router.get("/lists/completed/count/{user_id}", response_model=int)
+def get_completed_list_count(user_id: int, db: Session = Depends(get_db)):
+    count = db.query(DBList).filter(DBList.user_id == user_id, DBList.completed == True).count()
+    return count
+
 @router.get("/lists/shared/count/{user_id}", response_model=int)
 def get_shared_list_count(user_id: int, db: Session = Depends(get_db)):
     count = db.query(DBList).filter(DBList.user_id == user_id, DBList.shared == True).count()
     return count
+    
+@router.patch("/api/lists/{list_id}/complete")
+def mark_list_completed(list_id: int, db: Session = Depends(get_db)):
+    list_obj = db.query(DBList).filter(DBList.list_id == list_id).first()
+    if not list_obj:
+        raise HTTPException(status_code=404, detail="List not found")
+
+    list_obj.completed = True
+    db.commit()
+    return {"message": "List marked as completed"}
+
+@router.get("/api/activity_log/{user_id}")
+def get_activity_log(user_id: int, db: Session = Depends(get_db)):
+    logs = db.query(ActivityLog).filter(ActivityLog.user_id == user_id).order_by(ActivityLog.date.desc()).all()
+    return [
+        {
+            "date": log.date.isoformat(),
+            "action": log.action,
+            "details": log.details
+        }
+        for log in logs
+    ]
 
 @router.put("/api/lists/{list_id}/rename")
 def rename_list(list_id: int, request: RenameListRequest, db: Session = Depends(get_db)):

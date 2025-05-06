@@ -16,6 +16,7 @@ class Location(Base):
     user_id = Column(Integer, ForeignKey("users.user_id"))
     address = relationship("Address", back_populates="location")
 
+    user = relationship("User", foreign_keys=[user_id])
 
 class Store(Base):
     __tablename__ = "stores"
@@ -56,6 +57,7 @@ class User(Base):
     location = Column(Integer)
     address = relationship("Address", back_populates="user")
 
+     activity_logs = relationship("ActivityLog", back_populates="user")
 
 class List(Base):
     __tablename__ = "lists"
@@ -98,4 +100,6 @@ class ActivityLog(Base):
     user_id = Column(Integer, ForeignKey("users.user_id"))
     action = Column(String, nullable=False)
     details = Column(String, nullable=False)
-    date = Column(Date, nullable=False)
+    date = Column(DateTime, default=datetime.utcnow, nullable=False)
+
+    user = relationship("User", back_populates="activity_logs")
