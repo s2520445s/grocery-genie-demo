@@ -21,7 +21,7 @@ export default function ListPage() {
     
     if (!token || !userId) {
       console.log("No token or user ID, redirecting...");
-      navigate("/login");
+      navigate("/list");
     }
   }, [navigate]);
 
