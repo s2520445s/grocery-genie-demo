@@ -17,7 +17,7 @@ from typing import List
 from models import User, List as ListModel, ListItem, Address, ActivityLog
 from schemas import (
     SignInResponse, UserCreate, UserResponse, UserSignIn,
-    ListCreate, ListResponse, AddressCreate, AddressResponse
+    ListCreate, ListResponse, AddressCreate, AddressResponse, PromptRequest
 )
 from activity_log import activity_log_router
 from dependencies import get_db
