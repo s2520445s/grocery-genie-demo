@@ -27,6 +27,7 @@ from services.locations import router as location_router
 from services.addresses import router as address_router
 from mockServices.navBarStoreSearch import router as nav_bar_router
 from database import Base, SessionLocal
+from geofence import router as geofence_router
 
 app = FastAPI()
 
@@ -37,6 +38,7 @@ app.include_router(nav_bar_router)
 app.include_router(share_router)
 app.include_router(list_router)
 app.include_router(list_router, prefix="/api")
+app.include_router(geofence_router)
 
 #frontend connection
 app.add_middleware(

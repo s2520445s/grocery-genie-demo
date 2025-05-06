@@ -29,3 +29,11 @@ Thumbs.db
 *.zip
 *.tar.gz
 *.7z
+
+# Virtual Env 
+**/venv/
+
+node_modules/
+package-lock.json
+package-lock 2.json
+
