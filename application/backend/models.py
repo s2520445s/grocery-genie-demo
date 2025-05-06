@@ -56,8 +56,8 @@ class User(Base):
     location = Column(Integer)
     address = relationship("Address", back_populates="user")
 
-     activity_logs = relationship("ActivityLog", back_populates="user")
-     addresses = relationship("Address", back_populates="user")
+    activity_logs = relationship("ActivityLog", back_populates="user")
+    addresses = relationship("Address", back_populates="user")
 
 class List(Base):
     __tablename__ = "lists"
