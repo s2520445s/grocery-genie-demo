@@ -108,4 +108,7 @@ async def post_user_stores(user_id: int, address_id: int, db: Session = Depends(
         inserted_stores += 1
     
     db.commit()
-    return {"message": f"Successfully added {inserted_stores} stores"}
+    store_names = [b["name"] for b in businesses]
+    return {
+        "message": f"Successfully added {inserted_stores} stores",
+        "stores": store_names}
