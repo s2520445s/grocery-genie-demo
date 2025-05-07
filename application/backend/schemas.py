@@ -139,3 +139,26 @@ class RenameListRequest(BaseModel):
 
 class PromptRequest(BaseModel):
     prompt: str
+
+
+class StoreOut(BaseModel):
+    store_id: int
+    store_name: str
+    yelp_rating: float
+    user_id: int
+    location_id: int
+    internal_rating: float
+
+    class Config:
+        orm_mode = True
+
+class AddressOut(BaseModel):
+    address_id: int
+    street: str
+    city: str
+    state: str
+    zip_code: str
+    user_id: int
+
+    class Config:
+        orm_mode = True

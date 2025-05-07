@@ -34,6 +34,7 @@ export default function DashboardPage() {
   const [aiResponse, setAiResponse] = useState('');
   const [savedLists, setSavedLists] = useState([]);
   const [showResponseModal, setShowResponseModal] = useState(false);
+  const [completedCount, setCompletedCount] = useState(0);
 
   // Helper function to show a notification
   function showNotification(title, message) {
@@ -77,8 +78,12 @@ export default function DashboardPage() {
       headers: { Authorization: `Bearer ${token}` }
     })
       .then(res => {
+        const allLists = res.data;
         const incomplete = res.data.filter(list => list.completed === false);
-        setLists(incomplete);
+        const completed = allLists.filter(list => list.completed === true);
+
+        setLists(incomplete); 
+        setCompletedCount(completed.length); 
       })
       .catch(err => {
         console.error("List fetch failed:", err);
@@ -380,7 +385,6 @@ export default function DashboardPage() {
   const openFileLibrary = () => fileInputRef.current.click();
   const openCamera = () => cameraInputRef.current.click();
 
-  const completedCount = lists.filter(l => l.completed).length;
   const totalSpending = (completedCount * 66.39).toFixed(2);
 
   const handleDelete = async () => {
@@ -421,7 +425,7 @@ export default function DashboardPage() {
           <img src={userIcon} alt="Profile" className="rounded-circle mb-1" style={{ width: '40px', height: '40px' }} />
           <span className="fw-semibold">GroceryGenieUser</span>
         </div>
-        <button className="btn btn-success" onClick={handleSignOut}>Sign Out</button>
+        {/* <button className="btn btn-success" onClick={handleSignOut}>Sign Out</button> */}
       </div>
 
       {/* Top Stats */}

@@ -17,19 +17,19 @@ from typing import List
 from models import User, List as ListModel, ListItem, Address, ActivityLog
 from schemas import (
     SignInResponse, UserCreate, UserResponse, UserSignIn,
-    ListCreate, ListResponse, AddressCreate, AddressResponse
+    ListCreate, ListResponse, AddressCreate, AddressResponse, PromptRequest
 )
 from activity_log import activity_log_router
 from dependencies import get_db
 from services.geocode_services.geocode import geocode_address
 from services.navBarStoreSearch import router as store_search_router
 from services.geocode_services.postStores import router as postStores 
-#from services.yelp import router as yelp_router
 from services.locations import router as location_router
 from services.addresses import router as address_router
 from mockServices.navBarStoreSearch import router as nav_bar_router
 from database import Base, SessionLocal
 from geofence import router as geofence_router
+from services.fetch_stores import router as get_stores
 
 app = FastAPI()
 
@@ -42,6 +42,7 @@ app.include_router(list_router)
 app.include_router(list_router, prefix="/api")
 app.include_router(geofence_router)
 app.include_router(activity_log_router, prefix="/api")
+app.include_router(get_stores)
 
 
 #frontend connection

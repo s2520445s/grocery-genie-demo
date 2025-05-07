@@ -66,7 +66,7 @@ export default function ListPage() {
       });
   
       console.log("List saved:", res.data);
-      navigate('/address');
+      navigate('/dashboard');
     } catch (err) {
       console.error("Error saving list:", err);
       alert("Failed to save list. Please try again or check backend.");
