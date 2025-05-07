@@ -37,31 +37,65 @@ export default function DashboardPage() {
   const [completedCount, setCompletedCount] = useState(0);
 
   // Helper function to show a notification
+  const token = localStorage.getItem("jwtToken")
   function showNotification(title, message) {
+    console.log("This is first step");
     if (Notification.permission === "granted") {
+      console.log("Ok it comes here!");
+      console.log("Sending notification:", title, message);
+      alert(`${title}, ${message}`);
       new Notification(title, { body: message });
     }
   }
   
   // Function to fetch nearby stores
   async function fetchNearbyStores(userId, addressId) {
-    const response = await fetch(`/api/PostUserStores?user_id=${userId}&address_id=${addressId}`, {
-      method: "POST"
-    });
+    let storeNames = [];
+    axios.get(`http://localhost:8000/user_stores?user_id=${userId}&address_id=${addressId}`, {
+      headers: { Authorization: `Bearer ${token}` }
+    }).then (res => {
+      console.log(res.data);
+      for(let i = 0; i < res.data.length; i++)
+      {
+        storeNames.push(res.data[i].store_name);
+      }
+      console.log(storeNames);
+
+      if (storeNames && storeNames.length > 0) {
+        for(let i = 0; i < storeNames.length; i++)
+        {
+          console.log("It comes here so that's good");
+          showNotification("GROCERY REMINDER", `${[storeNames[i]]} is nearby`);
+        }
+      }
+
+
+
+
+
+    }).catch(err => {
+      console.log("Failed to get stores", err);
+    })
   
-    if (!response.ok) {
-      console.error("Failed to get stores");
-      return;
-    }
+    // if (!response.ok) {
+    //   console.error("Failed to get stores");
+    //   return;
+    // }
   
-    const data = await response.json();
-    const storeNames = data.stores;
-  
-    if (storeNames && storeNames.length > 0) {
-      storeNames.forEach(name => {
-        showNotification("GROCERY REMINDER", `${name} is nearby`);
-      });
-    }
+    // const data = await response.json();
+    // const storeNames = data.stores;
+    console.log("Store Names Length: " + storeNames.length + " ");
+    // if (storeNames && storeNames.length > 0) {
+    //   for(let i = 0; i < storeNames.length; i++)
+    //   {
+    //     console.log("It comes here so that's good");
+    //     showNotification("GROCERY REMINDER", `${[storeNames[i]]} is nearby`);
+    //   }
+    // }
+      // storeNames.forEach((name) => {
+      //   showNotification("GROCERY REMINDER", `${name} is nearby`);
+      // });
+    //}
   }
 
   useEffect(() => {
