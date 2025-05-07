@@ -91,7 +91,7 @@
     "defaultAddress1": "123 Main St",
     "defaultAddress2": "San Francisco, CA 94105",
     "share": "Share",
-    "shareDetails": "Enter email or phone number",
+    "shareDetails": "Enter email",
     "cancelButton": "Cancel",
     "shareButton": "Share",
     "exportList": "Export List",

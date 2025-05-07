@@ -179,7 +179,7 @@ export default function DashboardPage() {
         await axios.patch(`http://localhost:8000/api/lists/${id}/complete`, null, {
           headers: { Authorization: `Bearer ${token}` }
         });
-
+        window.location.reload();
         // Log to activity table
         await axios.post(`http://localhost:8000/activity_log/${userId}`, {
           action: "Completed List",
@@ -386,6 +386,7 @@ export default function DashboardPage() {
       }));
       setActivityLog([...activityLog, ...newActivities]);
       setSelected({});
+      window.location.reload();
     } catch (err) {
       alert("Failed to delete selected list(s).");
       console.error(err);
