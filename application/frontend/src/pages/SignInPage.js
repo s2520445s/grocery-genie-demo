@@ -34,6 +34,7 @@ export default function SignInPage() {
       localStorage.setItem("jwtToken", result.token);
       localStorage.setItem("userId", result.user.userid);
       navigate("/dashboard");
+      window.location.reload();
 
     } catch (error) {
       console.error("Sign-in error:", error);
