@@ -98,7 +98,6 @@ export default function AddressesPage() {
     e.preventDefault();
     if (!validateInputs()) return;
 
-    //const user_id = localStorage.getItem("userId")
   
     const payload = {
       street: newAddress.address.trim(),
@@ -165,7 +164,7 @@ export default function AddressesPage() {
         state: "",
         zip: "",
         type: "home",
-        user_id: parseInt(localStorage.getItem("user_id")),
+        user_id: parseInt(localStorage.getItem("userId")),
       });
       setIsAddModalOpen(false);
       setErrors({});
