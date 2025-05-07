@@ -4,7 +4,7 @@ import { Modal, Button, Form } from "react-bootstrap";
 import axios from 'axios';
 
 export default function ListPage() {
-  const navigate = useNavigate(); 
+  const navigate = useNavigate();
   //const token = localStorage.getItem('jwtToken');
   const [buttonValue] = useState("Save & Next");
   const [showItemModal, setShowItemModal] = useState(false);
@@ -12,35 +12,81 @@ export default function ListPage() {
     category: "",
     name: "",
     quantity: "",
-    priority: "3" // Default to low priority
+    priority: "low" // Default to low priority
   });
-  
+
   useEffect(() => {
-    const token = localStorage.getItem('jwtToken');
-    const userId = localStorage.getItem('userId');
-    
-    if (!token || !userId) {
-      console.log("No token or user ID, redirecting...");
-      navigate("/list");
-    }
-  }, [navigate]);
+    const fetchLists = async () => {
+      const token = localStorage.getItem('jwtToken');
+      const userId = localStorage.getItem('userId');
+
+      try {
+        const res = await axios.get(`http://localhost:8000/api/lists/user/${userId}`, {
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
+        });
+
+        const loadedLists = res.data.map(list => ({
+          list_id: list.list_id,
+          name: list.list_name,
+          items: list.items.map(item => ({
+            id: item.item_name,
+            name: item.item_name,
+            quantity: item.quantity,
+            priority: item.priority === 'high' ? "1" : item.priority === 'medium' ? "2" : "3",
+            category: item.category
+          })),
+          reminders: {
+            radius: list.notification_radius?.toString() || "500",
+            notificationsPerDay: list.notifications_per_day?.toString() || "1",
+            expiryDate: list.expiry_date || ""
+          },
+          isEditing: false
+        }));
+
+        setLists(loadedLists);
+      } catch (err) {
+        console.error("Failed to load user lists:", err);
+      }
+    };
+
+    fetchLists();
+  }, []);
+
 
   const handleNextOrSave = async () => {
     const token = localStorage.getItem('jwtToken');
     const userId = localStorage.getItem('userId');
-  
+
     if (!token || !userId) {
       alert("User not logged in. Redirecting to address page...");
       return navigate('/address');
     }
-  
+
     const currentList = lists[selectedIndex];
 
+    if (!currentList.name || currentList.name.trim() === "") {
+      alert("List name cannot be empty.");
+      return;
+    }
+
+    //prevent duplicate names
+    const isDuplicate = lists.some((list, i) =>
+      i !== selectedIndex && list.name === currentList.name
+    );
+
+    if (isDuplicate) {
+      alert("You already have a list with that name.");
+      return;
+    }
+
     const priorityMap = {
-      "1": "low",
+      "1": "high",
       "2": "medium",
-      "3": "low" 
+      "3": "low"
     };
+
     const payload = {
       list_name: currentList.name,
       category: "General",
@@ -56,35 +102,36 @@ export default function ListPage() {
         category: item.category || null
       }))
     };
-  
+
     try {
-      console.log("Payload being sent:", payload);
-      const res = await axios.post("http://localhost:8000/api/lists", payload, {
-        headers: {
-          Authorization: `Bearer ${token}`
-        }
-      });
-  
-      console.log("List saved:", res.data);
+      if (currentList.list_id) {
+        // Update the existing list
+        await axios.put(`http://localhost:8000/api/lists/${currentList.list_id}`, payload, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        console.log("List updated:", currentList.list_id);
+      } else {
+        // Create new list
+        const res = await axios.post("http://localhost:8000/api/lists", payload, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        console.log("New list created:", res.data);
+
+        const updatedLists = [...lists];
+        updatedLists[selectedIndex].list_id = res.data.list_id;
+        setLists(updatedLists);
+
+      }
+
       navigate('/dashboard');
     } catch (err) {
-      console.error("Error saving list:", err);
-      alert("Failed to save list. Please try again or check backend.");
+      console.error("Error saving or updating list:", err);
+      alert("Failed to save or update list.");
     }
-  };  
+  };
 
-  const [lists, setLists] = useState([
-    {
-      name: "Groceries",
-      items: [],
-      reminders: { 
-        radius: "500", 
-        notificationsPerDay: "1",
-        expiryDate: "" 
-      },
-      isEditing: false,
-    }
-  ]);
+
+  const [lists, setLists] = useState([]);
 
   const [selectedIndex, setSelectedIndex] = useState(0);
 
@@ -96,7 +143,7 @@ export default function ListPage() {
       id: Date.now() // Add unique ID
     });
     setLists(updatedLists);
-    setNewItem({ category: "", name: "", quantity: "", priority: "3" });
+    setNewItem({ category: "", name: "", quantity: "", priority: "low" });
     setShowItemModal(false);
   };
 
@@ -114,16 +161,17 @@ export default function ListPage() {
     const newList = {
       name: `List ${lists.length + 1}`,
       items: [],
-      reminders: { 
-        radius: "500", 
+      reminders: {
+        radius: "500",
         notificationsPerDay: "1",
-        expiryDate: "" 
+        expiryDate: ""
       },
-      isEditing: false,
+      isEditing: false
     };
     setLists([...lists, newList]);
-    setSelectedIndex(lists.length); // Select the new list
+    setSelectedIndex(lists.length);
   };
+
 
   // Handler for selecting a list
   const handleSelectList = (index) => {
@@ -131,36 +179,95 @@ export default function ListPage() {
   };
 
   // Handler for removing a list
-  const handleRemoveList = (index) => {
-    if (lists.length > 1) {
+  const handleRemoveList = async (index) => {
+    const token = localStorage.getItem('jwtToken');
+    const listToDelete = lists[index];
+
+    if (!token || !listToDelete) return;
+
+    try {
+      const res = await axios.delete(`http://localhost:8000/api/lists/${listToDelete.list_id}`, {
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      });
+
+      console.log("List deleted:", res.data);
+
       const updatedLists = lists.filter((_, i) => i !== index);
       setLists(updatedLists);
-      
-      // Adjust selected index if needed
-      if (selectedIndex === index) {
+
+      if (selectedIndex >= updatedLists.length) {
+        setSelectedIndex(0);
+      } else if (selectedIndex === index) {
         setSelectedIndex(0);
       } else if (selectedIndex > index) {
         setSelectedIndex(selectedIndex - 1);
       }
+
+    } catch (err) {
+      console.error("Error deleting list:", err);
+      alert("Failed to delete list.");
     }
   };
 
+
   // Handler for editing list name
-  /*const toggleEdit = (index) => {
+  const toggleEdit = (index) => {
     const updatedLists = lists.map((list, i) => ({
       ...list,
       isEditing: i === index
     }));
     setLists(updatedLists);
-  };*/
+  };
 
   // Handler for saving edited list name
-  const saveEdit = (index, newName) => {
+  const saveEdit = async (index, newName) => {
     const updatedLists = [...lists];
     updatedLists[index].name = newName;
     updatedLists[index].isEditing = false;
     setLists(updatedLists);
+  
+    const token = localStorage.getItem('jwtToken');
+    const listId = updatedLists[index].list_id;
+  
+    if (listId) {
+      try {
+        const priorityMap = {
+          "1": "high",
+          "2": "medium",
+          "3": "low"
+        };
+        await axios.put(`http://localhost:8000/api/lists/${listId}`, {
+          list_name: newName,
+          category: "General",
+          user_id: localStorage.getItem("userId"), 
+          shared: false,
+          notification_radius: parseInt(updatedLists[index].reminders.radius),
+          notifications_per_day: parseInt(updatedLists[index].reminders.notificationsPerDay),
+          expiry_date: updatedLists[index].reminders.expiryDate || null,
+          items: updatedLists[index].items.map(item => ({
+            item_name: item.name,
+            quantity: parseInt(item.quantity),
+            priority: priorityMap[item.priority] || item.priority,
+            category: item.category || null
+          }))
+        }, {
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
+        });
+      } catch (err) {
+        console.error("Failed to update list name:", err);
+        alert("Could not save name change.");
+      }
+    }
   };
+  
+
+  if (lists.length === 0 || !lists[selectedIndex]) {
+    return <div className="text-center mt-5">Loading your lists...</div>;
+  }
 
   return (
     <div className="container-fluid mt-4">
@@ -169,49 +276,58 @@ export default function ListPage() {
         <div className="col-md-3">
           <div className="d-flex justify-content-between align-items-center mb-3">
             <h5>Your Lists</h5>
-            <button 
+            <button
               className="btn btn-sm btn-success"
               onClick={handleAddList}
             >
               + New List
             </button>
           </div>
-          
+
           <div className="list-group btn-success">
-            {lists.map((list, index) => (
-              <div
-                key={index}
-                className={`list-group-item list-group-item-action ${
-                  index === selectedIndex ? "bg-success text-white" : ""
-                }`}
-                onClick={() => handleSelectList(index)}
-              >
-                <div className="btn-success d-flex justify-content-between align-items-center">
-                  {list.isEditing ? (
-                    <input
-                      type="text"
-                      className="form-control form-control-sm"
-                      defaultValue={list.name}
-                      onBlur={(e) => saveEdit(index, e.target.value)}
-                      onClick={(e) => e.stopPropagation()}
-                    />
-                  ) : (
-                    <span onClick={() => handleSelectList(index)}>
-                      {list.name}
-                    </span>
-                  )}
-                  <button 
-                    className="btn btn-sm btn-outline-danger"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleRemoveList(index);
-                    }}
-                  >
-                    ×
-                  </button>
+            <div className="list-group btn-success">
+              {lists.map((list, index) => (
+                <div
+                  key={index}
+                  className={`list-group-item list-group-item-action ${index === selectedIndex ? "bg-success text-white" : ""
+                    }`}
+                  onClick={() => handleSelectList(index)}
+                >
+                  <div className="btn-success d-flex justify-content-between align-items-center">
+                    {list.isEditing ? (
+                      <input
+                        type="text"
+                        className="form-control form-control-sm"
+                        defaultValue={list.name}
+                        onBlur={(e) => saveEdit(index, e.target.value)}
+                        onClick={(e) => e.stopPropagation()}
+                        autoFocus
+                      />
+                    ) : (
+                      <span
+                        onDoubleClick={(e) => {
+                          e.stopPropagation();
+                          toggleEdit(index);
+                        }}
+                      >
+                        {list.name}
+                      </span>
+
+                    )}
+                    <button
+                      className="btn btn-sm btn-outline-danger"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleRemoveList(index);
+                      }}
+                    >
+                      ×
+                    </button>
+                  </div>
                 </div>
-              </div>
-            ))}
+              ))}
+            </div>
+
           </div>
         </div>
 
@@ -220,14 +336,14 @@ export default function ListPage() {
           <div className="card">
             <div className="card-header d-flex justify-content-between align-items-center">
               <h5 className="mb-0">{lists[selectedIndex].name}</h5>
-              <button 
+              <button
                 className="btn btn-success"
                 onClick={() => setShowItemModal(true)}
               >
                 + Add Item
               </button>
             </div>
-            
+
             <div className="card-body">
               {lists[selectedIndex].items.length === 0 ? (
                 <div className="text-center py-5">
@@ -253,19 +369,18 @@ export default function ListPage() {
                         .map((item) => (
                           <tr key={item.id}>
                             <td>
-                              <span className={`badge ${
-                                item.priority === "1" ? "bg-danger" :
+                              <span className={`badge ${item.priority === "1" ? "bg-danger" :
                                 item.priority === "2" ? "bg-warning" : "bg-info"
-                              }`}>
+                                }`}>
                                 {item.priority === "1" ? "High" :
-                                 item.priority === "2" ? "Medium" : "Low"}
+                                  item.priority === "2" ? "Medium" : "Low"}
                               </span>
                             </td>
                             <td>{item.category || "-"}</td>
                             <td>{item.name}</td>
                             <td>{item.quantity || "-"}</td>
                             <td>
-                              <button 
+                              <button
                                 className="btn btn-sm btn-outline-danger"
                                 onClick={() => handleRemoveItem(item.id)}
                               >
@@ -354,9 +469,9 @@ export default function ListPage() {
           <Form>
             <Form.Group className="mb-3">
               <Form.Label>Category</Form.Label>
-              <Form.Select 
+              <Form.Select
                 value={newItem.category}
-                onChange={(e) => setNewItem({...newItem, category: e.target.value})}
+                onChange={(e) => setNewItem({ ...newItem, category: e.target.value })}
               >
                 <option value="Dairy">Dairy</option>
                 <option value="Fruits">Fruits</option>
@@ -376,39 +491,39 @@ export default function ListPage() {
                 type="text"
                 placeholder="Enter item name (e.g. Milk)"
                 value={newItem.name}
-                onChange={(e) => setNewItem({...newItem, name: e.target.value})}
+                onChange={(e) => setNewItem({ ...newItem, name: e.target.value })}
               />
             </Form.Group>
 
             <Form.Group className="mb-3">
-            <Form.Label>Quantity</Form.Label>
-            <Form.Control
-              type="number"
-              min="1"
-              max="100"
-              placeholder="Enter quantity (e.g., 2 lbs, 1 dozen)"
-              value={newItem.quantity}
-              onChange={(e) => {
-                let value = parseInt(e.target.value, 10);
-                if (isNaN(value)) value = ''; // Allow empty input
-                else if (value < 1) value = 1;
-                else if (value > 100) value = 100;
-                setNewItem({ ...newItem, quantity: value });
-              }}
-            />
-          </Form.Group>
+              <Form.Label>Quantity</Form.Label>
+              <Form.Control
+                type="number"
+                min="1"
+                max="100"
+                placeholder="Enter quantity (e.g., 2 lbs, 1 dozen)"
+                value={newItem.quantity}
+                onChange={(e) => {
+                  let value = parseInt(e.target.value, 10);
+                  if (isNaN(value)) value = ''; // Allow empty input
+                  else if (value < 1) value = 1;
+                  else if (value > 100) value = 100;
+                  setNewItem({ ...newItem, quantity: value });
+                }}
+              />
+            </Form.Group>
 
 
             <Form.Group className="mb-3">
               <Form.Label>Priority</Form.Label>
               <p className="text-grey small opacity-70">Used to determine notification urgency and frequency</p>
-              <Form.Select 
+              <Form.Select
                 value={newItem.priority}
-                onChange={(e) => setNewItem({...newItem, priority: e.target.value})}
+                onChange={(e) => setNewItem({ ...newItem, priority: e.target.value })}
               >
-                <option value="1">High Priority</option>
-                <option value="2">Medium Priority</option>
-                <option value="3">Low Priority</option>
+                <option value="high">High Priority</option>
+                <option value="medium">Medium Priority</option>
+                <option value="low">Low Priority</option>
               </Form.Select>
             </Form.Group>
           </Form>
@@ -424,8 +539,8 @@ export default function ListPage() {
       </Modal>
 
       {/* Save Button */}
-      <button 
-        className="btn btn-success position-fixed bottom-0 end-0 m-3"kj
+      <button
+        className="btn btn-success position-fixed bottom-0 end-0 m-3"
         style={{ zIndex: 1000 }}
         onClick={handleNextOrSave}
       >
