@@ -80,10 +80,11 @@ async def post_user_stores(user_id: int, address_id: int, db: Session = Depends(
 
         internal_rating = calculate_internal_rating(rating, distance, max_distance)
 
-        # ✅ Create a unique location per store
+        # Create a unique location per store
         store_location = Location(
             latitude=coordinates["latitude"],
             longitude=coordinates["longitude"],
+            user_id=user_id,
             address_id=address_id
         )
         db.add(store_location)
