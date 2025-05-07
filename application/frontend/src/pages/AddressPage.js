@@ -116,9 +116,25 @@ export default function AddressesPage() {
         }
       });
       alert(res.data.message || "Address saved!");
+      // call post address api
+      try {
+        //const address_id = localStorage.getItem("address_id");
+        const address_id = res.data.address_id
+        const user_id = parseInt(localStorage.getItem("userId"))
+        await axios.post("http://127.0.0.1:8000/api/PostUserStores", null, {
+          params: {
+            user_id, address_id
+          },
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
+        });
+        console.log("Posted stores to database")
+      } catch (err) {
+        console.log("Failed to post stores:", err);
+      }
       console.log("this is the user id " + parseInt(localStorage.getItem("userId")))
-      
-  
+      //console.log("This is the address id" + localStorage.getItem("address_id"))
       if (editingAddressId !== null) {
         setAddresses((prev) =>
           prev.map((addr) =>
