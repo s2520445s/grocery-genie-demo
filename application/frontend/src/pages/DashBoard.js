@@ -40,7 +40,28 @@ export default function DashboardPage() {
     if (Notification.permission === "granted") {
       new Notification(title, { body: message });
     }
-  }  
+  }
+  
+  // Function to fetch nearby stores
+  async function fetchNearbyStores(userId, addressId) {
+    const response = await fetch(`/api/PostUserStores?user_id=${userId}&address_id=${addressId}`, {
+      method: "POST"
+    });
+  
+    if (!response.ok) {
+      console.error("Failed to get stores");
+      return;
+    }
+  
+    const data = await response.json();
+    const storeNames = data.stores;
+  
+    if (storeNames && storeNames.length > 0) {
+      storeNames.forEach(name => {
+        showNotification("GROCERY REMINDER", `${name} is nearby`);
+      });
+    }
+  }
 
   useEffect(() => {
     const token = localStorage.getItem("jwtToken");
@@ -115,6 +136,12 @@ export default function DashboardPage() {
     } else {
       alert("Geolocation is not supported by your browser.");
     }
+    const userId = localStorage.getItem("userId");
+
+    if (savedAddress && userId) {
+      fetchNearbyStores(userId, savedAddress.address_id);
+    }
+  }, [savedAddress]);
   
     //const userId = localStorage.getItem("userId");
     //if (!userId || !("geolocation" in navigator)) return;
@@ -143,7 +170,7 @@ export default function DashboardPage() {
     }, 60000); // every 60 seconds  */
   
  //   return () => clearInterval(interval);
-  }, []);
+  
   
 
 
