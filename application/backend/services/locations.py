@@ -3,7 +3,7 @@ from sqlalchemy.orm import Session
 from models import Location, Address
 from dependencies import get_db
 from services.geocode_services.geocode import geocode_address  
-from services.fetch_stores import fetch_and_save_stores
+#from services.fetch_stores import fetch_and_save_stores
 import asyncio
 
 router = APIRouter(tags=["Locations"])

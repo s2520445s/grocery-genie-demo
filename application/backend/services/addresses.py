@@ -3,6 +3,8 @@ from sqlalchemy.orm import Session
 from dependencies import get_db
 from models import Address
 from pydantic import BaseModel
+from schemas import AddressOut
+from typing import List
 
 router = APIRouter(tags=["Addresses"])
 
@@ -52,3 +54,13 @@ def create_address(address: AddressCreate, db: Session = Depends(get_db)):
         "message": "Address saved successfully",
         "address_id": new_address.address_id
     }
+# fetch User Addresses
+@router.get("/api/get_addresses", response_model=List[AddressOut])
+def get_user_addresses(user_id: int, db: Session = Depends(get_db)):
+    """
+    Fetch all addresses for a given user ID.
+    """
+    addresses = db.query(Address).filter(Address.user_id == user_id).all()
+    if not addresses:
+        raise HTTPException(status_code=404, detail="No addresses found for this user.")
+    return addresses
