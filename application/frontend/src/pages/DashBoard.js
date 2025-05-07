@@ -398,7 +398,7 @@ export default function DashboardPage() {
           <img src={userIcon} alt="Profile" className="rounded-circle mb-1" style={{ width: '40px', height: '40px' }} />
           <span className="fw-semibold">GroceryGenieUser</span>
         </div>
-        <button className="btn btn-success" onClick={handleSignOut}>Sign Out</button>
+        {/* <button className="btn btn-success" onClick={handleSignOut}>Sign Out</button> */}
       </div>
 
       {/* Top Stats */}
