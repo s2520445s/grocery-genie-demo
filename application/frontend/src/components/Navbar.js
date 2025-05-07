@@ -1,8 +1,11 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import LanguageSwitcher from './LanguageSwitcher';
 import './Navbar.css';
 
 function Navbar() {
+    const {t} = useTranslation();
     const sampleZipcodes = ['94132', '10001', '60614', '30301', '75201'];
     const [zipcode, setZipcode] = useState('');
     const [stores, setStores] = useState([]);
@@ -83,13 +86,13 @@ function Navbar() {
                     <div className="collapse navbar-collapse" id="navbarSupportedContent">
                         <ul className="navbar-nav me-auto mb-2 mb-lg-0">
                             <li className="nav-item">
-                                <Link className="nav-link" to="/features">Features</Link>
+                                <Link className="nav-link" to="/features">{t('Navbar.features')}</Link>
                             </li>
                             <li className="nav-item">
-                                <Link className="nav-link" to="/contact">Contact</Link>
+                                <Link className="nav-link" to="/contact">{t('Navbar.contact')}</Link>
                             </li>
                             <li className="nav-item">
-                                <Link className="nav-link" to="/aboutus">About Us</Link>
+                                <Link className="nav-link" to="/aboutus">{t('Navbar.aboutUs')}</Link>
                             </li>
                         </ul>
 
@@ -100,18 +103,20 @@ function Navbar() {
                                     onClick={handleSignOut}
                                     style={{ border: 'none', background: 'none', cursor: 'pointer' }}
                                 >
-                                    Sign Out
+                                    {t('Navbar.signOut')}
                                 </button>
                             ) : (
-                                <Link className="nav-link me-3" to="/login">Sign In</Link>
+                                <Link className="nav-link me-3" to="/login">{t('Navbar.signIn')}</Link>
                             )}
                         </ul>
-
+                        <div className="p-2">
+                            <LanguageSwitcher />
+                        </div>
                         <div className="d-flex position-relative">
                             <input
                                 className="form-control me-2"
                                 type="search"
-                                placeholder="Enter ZIP Code"
+                                placeholder={t('Navbar.placeholder')}
                                 value={zipcode}
                                 onChange={(e) => {
                                     setZipcode(e.target.value);

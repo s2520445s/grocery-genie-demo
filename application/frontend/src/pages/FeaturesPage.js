@@ -1,44 +1,46 @@
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 
 export default function FeaturesPage() {
+  const {t} = useTranslation();
   return (
     <div className="container py-5">
       <div className="text-center mb-5">
-        <h1 className="fw-bold">Why GroceryGenie?</h1>
-        <p className="fs-5 text-muted">Making your grocery trips smarter, faster, and stress-free 🛍️</p>
+        <h1 className="fw-bold">{t('FeaturesPage.title')}</h1>
+        <p className="fs-5 text-muted">{t('FeaturesPage.description')}</p>
       </div>
 
       <div className="row g-4">
         {[
           {
             icon: "📍",
-            title: "Location-Based Reminders",
-            desc: "Never forget again — get notified when you're near a store that sells items on your list."
+            title: t('FeaturesPage.locationReminder'),
+            desc: t('FeaturesPage.locationReminderDescription')
           },
           {
             icon: "🧠",
-            title: "Smart List Generator",
-            desc: "AI-powered suggestions based on your history, habits, and even recipes you browse."
+            title: t('FeaturesPage.smartList'),
+            desc: t('FeaturesPage.smartListDescription')
           },
           {
             icon: "👨‍👩‍👧‍👦",
-            title: "Shared Lists",
-            desc: "Coordinate with roommates, family, or friends with live-updated shared shopping lists."
+            title: t('FeaturesPage.sharedList'),
+            desc: t('FeaturesPage.sharedListDescription')
           },
           {
             icon: "🛒",
-            title: "Store Comparisons",
-            desc: "Compare prices at nearby stores to find the best deals on your shopping list items."
+            title: t('FeaturesPage.storeCompare'),
+            desc: t('FeaturesPage.storeCompareDescription')
           },
           {
             icon: "🔔",
-            title: "Smart Notifications",
-            desc: "Receive timely reminders that adapt to your schedule and location patterns."
+            title: t('FeaturesPage.smartNotif'),
+            desc: t('FeaturesPage.smartNotifDescription')
           },
           {
             icon: "🎯",
-            title: "Event-Based Planning",
-            desc: "Create lists for special occasions with automatic reminders as the date approaches."
+            title: t('FeaturesPage.eventPlanning'),
+            desc: t('FeaturesPage.eventPlanningDescription')
           },
         ].map((feature, index) => (
           <div className="col-md-4" key={index}>
@@ -53,9 +55,9 @@ export default function FeaturesPage() {
       </div>
 
       <div className="text-center mt-5">
-        <h5>Ready to try it out?</h5>
-        <Link to="/signup" className="btn btn-success btn-lg m-2">Create an Account</Link>
-        <Link to="/" className="btn btn-outline-secondary btn-lg m-2">Back to Home</Link>
+        <h5>{t('FeaturesPage.ready')}</h5>
+        <Link to="/signup" className="btn btn-success btn-lg m-2">{t('FeaturesPage.createAccount')}</Link>
+        <Link to="/" className="btn btn-outline-secondary btn-lg m-2">{t('FeaturesPage.backHome')}</Link>
       </div>
     </div>
   );

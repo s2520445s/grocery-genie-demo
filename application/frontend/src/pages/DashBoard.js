@@ -1,10 +1,12 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import Modal from 'react-bootstrap/Modal';
 import Form from 'react-bootstrap/Form';
 import Button from 'react-bootstrap/Button';
 import jsPDF from 'jspdf';
 import axios from 'axios';
+
 
 import exportIcon from '../assets/export.png';
 import editIcon from '../assets/edit.png';
@@ -15,6 +17,7 @@ export default function DashboardPage() {
   const navigate = useNavigate();
   const fileInputRef = useRef(null);
   const cameraInputRef = useRef(null);
+  const {t} = useTranslation();
 
   const [lists, setLists] = useState([]);
   const [selected, setSelected] = useState({});
@@ -393,10 +396,10 @@ export default function DashboardPage() {
     <div className="container py-5">
       {/* Header */}
       <div className="d-flex justify-content-between align-items-center mb-4">
-        <h1 className="fw-bold">Dashboard</h1>
+        <h1 className="fw-bold">{t('DashboardPage.title')}</h1>
         <div className="d-flex flex-column align-items-center me-3">
           <img src={userIcon} alt="Profile" className="rounded-circle mb-1" style={{ width: '40px', height: '40px' }} />
-          <span className="fw-semibold">GroceryGenieUser</span>
+          <span className="fw-semibold">{t('DashboardPage.user')}</span>
         </div>
         {/* <button className="btn btn-success" onClick={handleSignOut}>Sign Out</button> */}
       </div>
@@ -406,7 +409,7 @@ export default function DashboardPage() {
         <div className="col-md-3">
           <div className="card text-center border-success shadow-sm">
             <div className="card-body">
-              <h6 className="text-muted">Completed Lists</h6>
+              <h6 className="text-muted">{t('DashboardPage.completedLists')}</h6>
               <h3 className="text-success">{completedCount}</h3>
             </div>
           </div>
@@ -414,7 +417,7 @@ export default function DashboardPage() {
         <div className="col-md-3">
           <div className="card text-center border-success shadow-sm">
             <div className="card-body">
-              <h6 className="text-muted">Notifications Per Day</h6>
+              <h6 className="text-muted">{t('DashboardPage.notifPerDay')}</h6>
               <h3 className="text-success">{lists.reduce((sum, list) => sum + (list.notifications_per_day || 0), 0)}</h3>
             </div>
           </div>
@@ -422,7 +425,7 @@ export default function DashboardPage() {
         <div className="col-md-3">
           <div className="card text-center border-success shadow-sm">
             <div className="card-body">
-              <h6 className="text-muted">Shared Lists</h6>
+              <h6 className="text-muted">{t('DashboardPage.sharedLists')}</h6>
               <h3 className="text-success">{sharedCount}</h3>
             </div>
           </div>
@@ -430,7 +433,7 @@ export default function DashboardPage() {
         <div className="col-md-3">
           <div className="card text-center border-success shadow-sm">
             <div className="card-body">
-              <h6 className="text-muted">My Total Lists</h6>
+              <h6 className="text-muted">{t('DashboardPage.totalLists')}</h6>
               <h3 className="text-success">{lists.length + savedLists.length}</h3>
             </div>
           </div>
@@ -444,7 +447,7 @@ export default function DashboardPage() {
           <div className="card border-success h-100">
             <div className="card-body d-flex flex-column">
               <div className="d-flex justify-content-between align-items-center mb-2">
-                <h4>My Lists</h4>
+                <h4>{t('DashboardPage.myLists')}</h4>
                 <img
                   src={exportIcon}
                   alt="Export"
@@ -452,7 +455,7 @@ export default function DashboardPage() {
                   onClick={() => setShowExportModal(true)}
                 />
               </div>
-              <p>View and manage your saved lists.</p>
+              <p>{t('DashboardPage.myListsDesc')}</p>
 
               <div style={{ maxHeight: '300px', overflowY: 'auto' }}>
                 {lists.filter(list => !list.completed).map(list => (
@@ -503,7 +506,7 @@ export default function DashboardPage() {
 
               <div className="d-flex justify-content-between align-items-center mt-3">
                 {Object.values(selected).some(val => val) && (
-                  <button className="btn btn-danger" onClick={handleDelete}>Delete</button>
+                  <button className="btn btn-danger" onClick={handleDelete}>{t('DashboardPage.deleteButton')}</button>
                 )}
                 <div className="d-flex align-items-center gap-2">
                   <img
@@ -512,7 +515,7 @@ export default function DashboardPage() {
                     style={{ width: '35px', height: '35px', cursor: 'pointer' }}
                     onClick={() => navigate('/list')}
                   />
-                  <button className="btn btn-success" onClick={handleSave}>Save</button>
+                  <button className="btn btn-success" onClick={handleSave}>{t('DashboardPage.saveButton')}</button>
                 </div>
               </div>
             </div>
@@ -523,12 +526,12 @@ export default function DashboardPage() {
         <div className="col-md-6">
           <div className="card border-success h-100">
             <div className="card-body d-flex flex-column">
-              <h4>List Analytics</h4>
-              <p>Track your list completions and activity history below.</p>
+              <h4>{t('DashboardPage.listAnalytics')}</h4>
+              <p>{t('DashboardPage.listAnalyticsDesc')}</p>
               <div style={{ overflowY: 'auto', maxHeight: '250px' }}>
                 <table className="table mb-0">
                   <thead>
-                    <tr><th>Date</th><th>Action</th><th>Details</th></tr>
+                    <tr><th>{t('DashboardPage.analyticsDate')}</th><th>{t('DashboardPage.analyticsAction')}</th><th>{t('DashboardPage.analyticsDetails')}</th></tr>
                   </thead>
                   <tbody>
                     {activityLog.map((log, i) => (
@@ -549,15 +552,15 @@ export default function DashboardPage() {
         <div className="col-md-8">
           <div className="card border-success h-100">
             <div className="card-body">
-              <h4>Smart List Assistant</h4>
-              <p>Use AI to generate your list quickly.</p>
+              <h4>{t('DashboardPage.smartListAssistant')}</h4>
+              <p>{t('DashboardPage.smartListAssistantDesc')}</p>
               {/* <div className="mb-2">
-                <button className="btn btn-outline-success btn-sm w-100" onClick={() => setShowPhotoModal(true)}>Generate from Photo</button>
-                <p className="text-muted small">Use a photo of your fridge or receipt to generate a list.</p>
+                <button className="btn btn-outline-success btn-sm w-100" onClick={() => setShowPhotoModal(true)}>{t('DashboardPage.genFromPhoto')}</button>
+                <p className="text-muted small">{t('DashboardPage.genFromPhotoDesc')}</p>
               </div> */}
               <div>
-                <button className="btn btn-outline-success btn-md w-100" onClick={() => setShowAIModal(true)}>Get Smart Suggestions</button>
-                <p className="text-muted small">AI-suggested items based on your usage, habits, and location.</p>
+                <button className="btn btn-outline-success btn-md w-100" onClick={() => setShowAIModal(true)}>{t('DashboardPage.getSmartSuggestions')}</button>
+                <p className="text-muted small">{t('DashboardPage.getSmartSuggestionsDesc')}</p>
               </div>
             </div>
           </div>
@@ -568,7 +571,7 @@ export default function DashboardPage() {
           <div className="card border-success h-100">
             <div className="card-body text-center">
               <div className="d-flex justify-content-between align-items-center mb-2">
-                <h5 className="card-title mb-0">Saved Address</h5>
+                <h5 className="card-title mb-0">{t('DashboardPage.savedAddress')}</h5>
                 <img
                   src={editIcon}
                   alt="Edit Address"
@@ -641,38 +644,38 @@ export default function DashboardPage() {
 
       {/* Share Modal */}
       <Modal show={showModal} onHide={() => setShowModal(false)} centered>
-        <Modal.Header closeButton><Modal.Title>Share "{selectedListName}"</Modal.Title></Modal.Header>
+        <Modal.Header closeButton><Modal.Title>{t('DashboardPage.share')} "{selectedListName}"</Modal.Title></Modal.Header>
         <Modal.Body>
-          <input className="form-control" placeholder="Enter email or phone number" value={shareTarget} onChange={(e) => setShareTarget(e.target.value)} />
+          <input className="form-control" placeholder={t('DashboardPage.shareDetails')} value={shareTarget} onChange={(e) => setShareTarget(e.target.value)} />
         </Modal.Body>
         <Modal.Footer>
-          <Button variant="secondary" onClick={() => setShowModal(false)}>Cancel</Button>
-          <Button variant="success" onClick={confirmShare}>Share</Button>
+          <Button variant="secondary" onClick={() => setShowModal(false)}>{t('DashboardPage.cancelButton')}</Button>
+          <Button variant="success" onClick={confirmShare}>{t('DashboardPage.shareButton')}</Button>
         </Modal.Footer>
       </Modal>
 
       {/* Export Modal */}
       <Modal show={showExportModal} onHide={() => setShowExportModal(false)} centered>
-        <Modal.Header closeButton><Modal.Title>Export List</Modal.Title></Modal.Header>
+        <Modal.Header closeButton><Modal.Title>{t('DashboardPage.exportList')}</Modal.Title></Modal.Header>
         <Modal.Body>
           <div className="d-grid gap-2">
-            <Button variant="outline-success" onClick={() => handleExport("Print")}>Print</Button>
-            <Button variant="outline-success" onClick={() => handleExport("PDF")}>Export as PDF</Button>
-            <Button variant="outline-success" onClick={() => handleExport("CSV")}>Export as CSV</Button>
+            <Button variant="outline-success" onClick={() => handleExport("Print")}>{t('DashboardPage.printButton')}</Button>
+            <Button variant="outline-success" onClick={() => handleExport("PDF")}>{t('DashboardPage.exportAsPDFButton')}</Button>
+            <Button variant="outline-success" onClick={() => handleExport("CSV")}>{t('DashboardPage.exportAsCSVButton')}</Button>
           </div>
         </Modal.Body>
       </Modal>
 
       {/* Photo Modal */}
       <Modal show={showPhotoModal} onHide={() => setShowPhotoModal(false)} centered>
-        <Modal.Header closeButton><Modal.Title>Select Photo Source</Modal.Title></Modal.Header>
+        <Modal.Header closeButton><Modal.Title>{t('DashboardPage.selectPhotoSource')}</Modal.Title></Modal.Header>
         <Modal.Body>
           <input type="file" accept="image/*" capture="environment" style={{ display: 'none' }} ref={cameraInputRef} onChange={() => alert("Camera file selected")} />
           <input type="file" accept="image/*" style={{ display: 'none' }} ref={fileInputRef} onChange={() => alert("Library file selected")} />
           <div className="d-grid gap-2 mt-2">
-            <Button variant="outline-success" onClick={openCamera}>Use Camera</Button>
-            <Button variant="outline-success" onClick={openFileLibrary}>Choose from Library</Button>
-            <Button variant="outline-secondary" onClick={() => setShowPhotoModal(false)}>Cancel</Button>
+            <Button variant="outline-success" onClick={openCamera}>{t('DashboardPage.useCameraButton')}</Button>
+            <Button variant="outline-success" onClick={openFileLibrary}>{t('DashboardPage.chooseFromLibraryButton')}</Button>
+            <Button variant="outline-secondary" onClick={() => setShowPhotoModal(false)}>{t('DashboardPage.cancelButton')}</Button>
           </div>
         </Modal.Body>
       </Modal>

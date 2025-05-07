@@ -1,13 +1,16 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Modal, Button, Form } from "react-bootstrap";
+import { useTranslation } from 'react-i18next';
 import axios from 'axios';
 
 export default function ListPage() {
   const navigate = useNavigate();
+  const {t} = useTranslation();
   //const token = localStorage.getItem('jwtToken');
   const [buttonValue] = useState("Save & Next");
   const [showItemModal, setShowItemModal] = useState(false);
+  
   const [newItem, setNewItem] = useState({
     category: "",
     name: "",
@@ -159,7 +162,7 @@ export default function ListPage() {
   // Handler for adding a new list
   const handleAddList = () => {
     const newList = {
-      name: `List ${lists.length + 1}`,
+      name: `${t('ListPage.listName')} ${lists.length + 1}`,
       items: [],
       reminders: {
         radius: "500",
@@ -275,12 +278,12 @@ export default function ListPage() {
         {/* Left Column - Lists */}
         <div className="col-md-3">
           <div className="d-flex justify-content-between align-items-center mb-3">
-            <h5>Your Lists</h5>
+            <h5>{t('ListPage.title')}</h5>
             <button
               className="btn btn-sm btn-success"
               onClick={handleAddList}
             >
-              + New List
+              {t('ListPage.addList')}
             </button>
           </div>
 
@@ -340,7 +343,7 @@ export default function ListPage() {
                 className="btn btn-success"
                 onClick={() => setShowItemModal(true)}
               >
-                + Add Item
+                {t('ListPage.addItem')}
               </button>
             </div>
 
@@ -348,19 +351,19 @@ export default function ListPage() {
               {lists[selectedIndex].items.length === 0 ? (
                 <div className="text-center py-5">
                   <i className="bi bi-cart-x fs-1 text-muted"></i>
-                  <h5 className="mt-3">No items in this list</h5>
-                  <p className="text-muted">Click "Add Item" to get started</p>
+                  <h5 className="mt-3">{t('ListPage.itemHeader')}</h5>
+                  <p className="text-muted">{t('ListPage.itemDescription')}</p>
                 </div>
               ) : (
                 <div className="table-responsive">
                   <table className="table">
                     <thead>
                       <tr>
-                        <th>Priority</th>
-                        <th>Category</th>
-                        <th>Item</th>
-                        <th>Quantity</th>
-                        <th>Actions</th>
+                        <th>{t('ListPage.groceryMenuPriority')}</th>
+                        <th>{t('ListPage.groceryMenuCategory')}</th>
+                        <th>{t('ListPage.groceryMenuItem')}</th>
+                        <th>{t('ListPage.groceryMenuQuantity')}</th>
+                        <th>{t('ListPage.groceryMenuActions')}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -372,8 +375,8 @@ export default function ListPage() {
                               <span className={`badge ${item.priority === "1" ? "bg-danger" :
                                 item.priority === "2" ? "bg-warning" : "bg-info"
                                 }`}>
-                                {item.priority === "1" ? "High" :
-                                  item.priority === "2" ? "Medium" : "Low"}
+                                {item.priority === "1" ? t('ListPage.groceryMenuPriorityHigh') :
+                                  item.priority === "2" ? t('ListPage.groceryMenuPriorityMedium') : t('ListPage.groceryMenuPriorityLow')}
                               </span>
                             </td>
                             <td>{item.category || "-"}</td>
@@ -384,7 +387,7 @@ export default function ListPage() {
                                 className="btn btn-sm btn-outline-danger"
                                 onClick={() => handleRemoveItem(item.id)}
                               >
-                                Remove
+                                {t('ListPage.groceryMenuRemove')}
                               </button>
                             </td>
                           </tr>
@@ -399,11 +402,11 @@ export default function ListPage() {
           {/* Reminders Section */}
           <div className="card mt-4">
             <div className="card-header">
-              <h5 className="mb-0">Reminder Settings</h5>
+              <h5 className="mb-0">{t('ListPage.reminderSettings')}</h5>
             </div>
             <div className="card-body">
               <div className="mb-3">
-                <label className="form-label">Notification Radius (feet)</label>
+                <label className="form-label">{t('ListPage.notificationRadius')}</label>
                 <input
                   type="range"
                   className="form-range"
@@ -418,12 +421,12 @@ export default function ListPage() {
                   }}
                 />
                 <div className="text-center">
-                  {lists[selectedIndex].reminders.radius} ft
+                  {lists[selectedIndex].reminders.radius} {t('ListPage.notifRadiusUnit')}
                 </div>
               </div>
 
               <div className="mb-3">
-                <label className="form-label">Notifications Per Day</label>
+                <label className="form-label">{t('ListPage.notifPerDay')}</label>
                 <input
                   type="number"
                   className="form-control"
@@ -443,7 +446,7 @@ export default function ListPage() {
               </div>
 
               <div className="mb-3">
-                <label className="form-label">Expiry Date</label>
+                <label className="form-label">{t('ListPage.expireDate')}</label>
                 <input
                   type="date"
                   className="form-control"
@@ -463,45 +466,45 @@ export default function ListPage() {
       {/* Add Item Modal */}
       <Modal show={showItemModal} onHide={() => setShowItemModal(false)}>
         <Modal.Header closeButton>
-          <Modal.Title>Add New Item</Modal.Title>
+          <Modal.Title>{t('ListPage.addMenuTitle')}</Modal.Title>
         </Modal.Header>
         <Modal.Body>
           <Form>
             <Form.Group className="mb-3">
-              <Form.Label>Category</Form.Label>
+              <Form.Label>{t('ListPage.addMenuCategory')}</Form.Label>
               <Form.Select
                 value={newItem.category}
                 onChange={(e) => setNewItem({ ...newItem, category: e.target.value })}
               >
-                <option value="Dairy">Dairy</option>
-                <option value="Fruits">Fruits</option>
-                <option value="Vegetables">Vegetables</option>
-                <option value="Bread & Bakery">Bread & Bakery</option>
-                <option value="Meat">Meat</option>
-                <option value="Frozen">Frozen</option>
-                <option value="Canned Goods">Canned Goods</option>
-                <option value="Dry Goods">Dry Goods</option>
-                <option value="Other">Other</option>
+                <option value={t('ListPage.addMenuCategoryDairy')}>{t('ListPage.addMenuCategoryDairy')}</option>
+                <option value={t('ListPage.addMenuCategoryFruits')}>{t('ListPage.addMenuCategoryFruits')}</option>
+                <option value={t('ListPage.addMenuCategoryVegetables')}>{t('ListPage.addMenuCategoryVegetables')}</option>
+                <option value={t('ListPage.addMenuCategoryBread')}>{t('ListPage.addMenuCategoryBread')}</option>
+                <option value={t('ListPage.addMenuCategoryMeat')}>{t('ListPage.addMenuCategoryMeat')}</option>
+                <option value={t('ListPage.addMenuCategoryFrozen')}>{t('ListPage.addMenuCategoryFrozen')}</option>
+                <option value={t('ListPage.addMenuCategoryCanned')}>{t('ListPage.addMenuCategoryCanned')}</option>
+                <option value={t('ListPage.addMenuCategoryDry')}>{t('ListPage.addMenuCategoryDry')}</option>
+                <option value={t('ListPage.addMenuCategoryOther')}>{t('ListPage.addMenuCategoryOther')}</option>
               </Form.Select>
             </Form.Group>
 
             <Form.Group className="mb-3">
-              <Form.Label>Item Name</Form.Label>
+              <Form.Label>{t('ListPage.addMenuItem')}</Form.Label>
               <Form.Control
                 type="text"
-                placeholder="Enter item name (e.g. Milk)"
+                placeholder={t('ListPage.addMenuItemDesc')}
                 value={newItem.name}
                 onChange={(e) => setNewItem({ ...newItem, name: e.target.value })}
               />
             </Form.Group>
 
             <Form.Group className="mb-3">
-              <Form.Label>Quantity</Form.Label>
+              <Form.Label>{t('ListPage.addMenuQuantity')}</Form.Label>
               <Form.Control
                 type="number"
                 min="1"
                 max="100"
-                placeholder="Enter quantity (e.g., 2 lbs, 1 dozen)"
+                placeholder={t('ListPage.addMenuQuantityDesc')}
                 value={newItem.quantity}
                 onChange={(e) => {
                   let value = parseInt(e.target.value, 10);
@@ -515,25 +518,25 @@ export default function ListPage() {
 
 
             <Form.Group className="mb-3">
-              <Form.Label>Priority</Form.Label>
-              <p className="text-grey small opacity-70">Used to determine notification urgency and frequency</p>
+              <Form.Label>{t('ListPage.addMenuPriority')}</Form.Label>
+              <p className="text-grey small opacity-70">{t('ListPage.addMenuPriorityDesc')}</p>
               <Form.Select
                 value={newItem.priority}
                 onChange={(e) => setNewItem({ ...newItem, priority: e.target.value })}
               >
-                <option value="high">High Priority</option>
-                <option value="medium">Medium Priority</option>
-                <option value="low">Low Priority</option>
+                <option value="high">{t('ListPage.addMenuPriorityHigh')}</option>
+                <option value="medium">{t('ListPage.addMenuPriorityMedium')}</option>
+                <option value="low">{t('ListPage.addMenuPriorityLow')}</option>
               </Form.Select>
             </Form.Group>
           </Form>
         </Modal.Body>
         <Modal.Footer>
           <Button variant="secondary" onClick={() => setShowItemModal(false)}>
-            Cancel
+            {t('ListPage.addMenuCancel')}
           </Button>
           <Button variant="success" onClick={handleAddItem}>
-            Add Item
+            {t('ListPage.addMenuAddButton')}
           </Button>
         </Modal.Footer>
       </Modal>

@@ -1,10 +1,12 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 export default function SignInPage() {
   const navigate = useNavigate();
   const [signingIn, setSigningIn] = useState(false);
   const [error, setError] = useState(null);
+  const {t} = useTranslation();
 
   const handleSignIn = async (e) => {
     e.preventDefault();
@@ -48,8 +50,8 @@ export default function SignInPage() {
     <div className="container d-flex justify-content-center align-items-center vh-100">
       <div className="w-100" style={{ maxWidth: '400px' }}>
         <div className="text-center mb-4">
-          <h2 className="fw-bold">GroceryGenie 🛒</h2>
-          <p className="fs-5">Sign In to Your Account</p>
+          <h2 className="fw-bold">{t('SignInPage.title')}</h2>
+          <p className="fs-5">{t('SignInPage.description')}</p>
         </div>
 
         {error && (
@@ -63,7 +65,7 @@ export default function SignInPage() {
             <input
               type="email"
               name="email"
-              placeholder="Email"
+              placeholder={t('SignInPage.email')}
               className="form-control"
               required
             />
@@ -73,7 +75,7 @@ export default function SignInPage() {
             <input
               type="password"
               name="password"
-              placeholder="Password"
+              placeholder={t('SignInPage.password')}
               className="form-control"
               required
             />
@@ -84,15 +86,15 @@ export default function SignInPage() {
             className="btn btn-success w-100"
             disabled={signingIn}
           >
-            {signingIn ? 'Signing In...' : 'Sign In'}
+            {signingIn ? t('SignInPage.signingIn') : t('SignInPage.signInButton')}
           </button>
         </form>
 
         <div className="text-center mt-3">
           <p>
-            Don’t have an account?{' '}
+            {t('SignInPage.noAccount')}{' '}
             <Link to="/signup" className="text-decoration-none text-primary">
-              Sign up here
+              {t('SignInPage.prompt')}
             </Link>
           </p>
         </div>
