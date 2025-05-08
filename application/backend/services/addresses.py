@@ -69,3 +69,16 @@ def get_user_addresses(user_id: int, db: Session = Depends(get_db)):
     if not addresses:
         raise HTTPException(status_code=404, detail="No addresses found for this user.")
     return addresses
+
+@router.delete("/api/address/{address_id}")
+def delete_address(address_id: int, db: Session = Depends(get_db)):
+    """
+    Delete an address by its ID.
+    """
+    address = db.query(Address).filter(Address.address_id == address_id).first()
+    if not address:
+        raise HTTPException(status_code=404, detail="Address not found")
+
+    db.delete(address)
+    db.commit()
+    return {"message": "Address deleted successfully"}

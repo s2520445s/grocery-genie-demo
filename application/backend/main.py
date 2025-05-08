@@ -1,33 +1,29 @@
 import os
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, UTC
 import jwt
-import asyncio
-
 from dotenv import load_dotenv
-from fastapi import FastAPI, Depends, HTTPException, APIRouter, status, Body
+from fastapi import FastAPI, Depends, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.orm import Session
 from passlib.context import CryptContext
 import openai
+from openai.types.chat import ChatCompletionSystemMessageParam, ChatCompletionUserMessageParam
 
 from routes.lists import router as list_router
 from routes.share import share_router
 from typing import List
-from models import User, List as ListModel, ListItem, Address, ActivityLog
+from models import User, Address, ActivityLog
 from schemas import (
     SignInResponse, UserCreate, UserResponse, UserSignIn,
-    ListCreate, ListResponse, AddressCreate, AddressResponse, PromptRequest
+    AddressCreate, AddressResponse, PromptRequest
 )
 from activity_log import activity_log_router
 from dependencies import get_db
-from services.geocode_services.geocode import geocode_address
 from services.navBarStoreSearch import router as store_search_router
-from services.geocode_services.postStores import router as postStores 
-from services.locations import router as location_router
+from services.geocode_services.postStores import router as postStores
 from services.addresses import router as address_router
 from mockServices.navBarStoreSearch import router as nav_bar_router
-from database import Base, SessionLocal
 from geofence import router as geofence_router
 from services.fetch_stores import router as get_stores
 
@@ -44,11 +40,10 @@ app.include_router(geofence_router)
 app.include_router(activity_log_router, prefix="/api")
 app.include_router(get_stores)
 
-
-#frontend connection
+origins = ["*"]
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  
+    allow_origins=origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -62,14 +57,13 @@ ALGORITHM = "HS256"
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
-# access token creator
 def create_access_token(data: dict, expires_delta: timedelta = timedelta(hours=1)):
     to_encode = data.copy()
-    expire = datetime.utcnow() + expires_delta
+    expire = datetime.now(UTC) + expires_delta
     to_encode.update({"exp": expire})
-    return jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
+    encoded_jwt = jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
+    return encoded_jwt
 
-# auth: current user from token
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="token")
 
 def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(get_db)) -> User:
@@ -82,16 +76,15 @@ def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(
         if user is None:
             raise HTTPException(status_code=401, detail="User not found")
         return user
-    except jwt.PyJWTError:
+    except jwt.exceptions.InvalidTokenError:
         raise HTTPException(status_code=401, detail="Token verification failed")
 
-# Signup route
 @app.post("/api/signup")
 def signup(user: UserCreate, db: Session = Depends(get_db)):
     existing_user = db.query(User).filter(User.email == user.email).first()
-    if existing_user:
+    if existing_user is not None:
         raise HTTPException(status_code=400, detail="Email already registered")
-    
+
     hashed_password = pwd_context.hash(user.password)
     username = f"{user.firstName} {user.lastName}"
 
@@ -106,7 +99,6 @@ def signup(user: UserCreate, db: Session = Depends(get_db)):
 
     return {"message": "User created successfully", "user_id": new_user.user_id}
 
-# Signin route
 @app.post("/api/signin")
 def signin(user: UserSignIn, db: Session = Depends(get_db)):
     db_user = db.query(User).filter(User.email == user.email).first()
@@ -125,24 +117,14 @@ def signin(user: UserSignIn, db: Session = Depends(get_db)):
 
     return SignInResponse(token=access_token, user=user_response)
 
-
-def get_db():
-    db = SessionLocal()
-    try:
-        yield db
-    finally:
-        db.close()
-
-
 @app.post("/api/address")
 def create_address(address_data: AddressCreate, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
-    print("This is the second app.post")
     new_address = Address(
         street=address_data.street,
         city=address_data.city,
         state=address_data.state,
         zip_code=address_data.zip_code,
-        user_id=current_user.user_id  
+        user_id=current_user.user_id
     )
     db.add(new_address)
     db.commit()
@@ -156,57 +138,6 @@ def get_addresses(user_id: int, db: Session = Depends(get_db)):
         raise HTTPException(status_code=404, detail="No addresses found for this user")
     return addresses
 
-@app.post("/api/lists", response_model=ListResponse)
-def create_list(list_data: ListCreate, db: Session = Depends(get_db)):
-    new_list = ListModel(
-        list_name=list_data.list_name,
-        category=list_data.category,
-        user_id=list_data.user_id,
-        shared=list_data.shared,
-        notification_radius=list_data.notification_radius,
-        notifications_per_day=list_data.notifications_per_day,
-        expiry_date=list_data.expiry_date
-    )
-    db.add(new_list)
-    db.commit()
-    db.refresh(new_list)
-
-    for item in list_data.items:
-        db_item = ListItem(
-            list_id=new_list.list_id,
-            item_name=item.item_name,
-            quantity=item.quantity,
-            priority=item.priority,
-            category=item.category
-        )
-        db.add(db_item)
-
-    db.commit()
-    log_user_action(db, user_id=list_data.user_id, action="Created List", details=f'"{list_data.list_name}"')
-    return new_list
-
-
-@app.get("/api/lists/user/{user_id}", response_model=list[ListResponse])
-def get_user_lists(user_id: int, db: Session = Depends(get_db)):
-    return db.query(ListModel).filter(ListModel.user_id == user_id).all()
-
-
-
-# new
-@app.delete("/api/lists/{list_id}")
-def delete_list(list_id: int, db: Session = Depends(get_db)):
-    db_list = db.query(ListModel).filter(ListModel.list_id == list_id).first()
-    if not db_list:
-        raise HTTPException(status_code=404, detail="List not found")
-    
-    user_id = db_list.user_id
-    list_name = db_list.list_name
-    db.delete(db_list)
-    db.commit()
-
-    log_user_action(db, user_id=user_id, action="Deleted List", details=f'"{list_name}"')
-    return {"message": "List deleted"}
-
 def log_user_action(db: Session, user_id: int, action: str, details: str):
     log = ActivityLog(
         user_id=user_id,
@@ -216,8 +147,6 @@ def log_user_action(db: Session, user_id: int, action: str, details: str):
     )
     db.add(log)
     db.commit()
-
-
 
 openAiApiKey = os.getenv("OPEN_AI_API_KEY")
 if not openAiApiKey:
@@ -236,23 +165,19 @@ async def ai_chat_from_gpt(request: PromptRequest):
     wrapped_user_prompt = f'The user said: "{request.prompt}".\nRespond with a list only.'
 
     client = openai.OpenAI(api_key=openAiApiKey)
-    
+
     try:
         response = client.chat.completions.create(
             model="gpt-4",
             messages=[
-                {"role": "system", "content": system_prompt},
-                {"role": "user", "content": wrapped_user_prompt}
+                {"role": "system", "content": system_prompt} if isinstance(system_prompt, str) else system_prompt,
+                {"role": "user", "content": wrapped_user_prompt} if isinstance(wrapped_user_prompt, str) else wrapped_user_prompt
             ],
             max_tokens=300,
             temperature=0.3,
         )
-        
-        # Extract the content from the response
+
         ai_response = response.choices[0].message.content
-        
-        # Return a proper JSON response
-        print("Ai_response: " + ai_response)
         return ai_response
         
     except Exception as e:

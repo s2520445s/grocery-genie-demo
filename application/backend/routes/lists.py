@@ -1,5 +1,12 @@
 from fastapi import APIRouter, HTTPException, Depends
 from sqlalchemy.orm import Session
+from sqlalchemy import Boolean
+import sys
+import os
+
+# Add the parent directory to the Python path
+# sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
 from models import List as DBList, ListItem as DBListItem, ActivityLog
 from schemas import ListCreate, ListResponse, ListItemResponse, RenameListRequest, ActivityLogCreate, ListUpdate
 from database import get_db

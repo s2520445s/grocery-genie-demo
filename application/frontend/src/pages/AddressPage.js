@@ -48,8 +48,8 @@ export default function AddressesPage() {
           })
           .then(res => {
               if (res.data.length > 0) {
-                  const addressesFromBackend = res.data.map((item, index) => ({
-                      id: item.id || index + 1,
+                   const addressesFromBackend = res.data.map((item, index) => ({
+                       id: item.address_id || index + 1,
                       name: item.name || `${t('AddressPage.defaultAddressName')} ${index + 1}`,
                       address: item.street,
                       city: item.city,
@@ -204,7 +204,6 @@ export default function AddressesPage() {
 
 
         // Logged-in user: call backend
-        console.log("Submitting payload:", payload);
         try {
             const res = await axios.post("http://127.0.0.1:8000/api/address", payload, {
                 headers: {
@@ -212,7 +211,8 @@ export default function AddressesPage() {
                 }
             });
 
-            alert("This is error #1: " + res.data.message || "Address saved!");
+            const successMessage = res.data.message || t('AddressPage.addressSaved');
+            alert(successMessage);
             await fetchNearbyStores(newAddress.zip);
 
             const address_id = res.data.address_id;
@@ -265,7 +265,8 @@ export default function AddressesPage() {
             setErrors({});
         } catch (error) {
             console.error("Error saving address:", error);
-            alert("This is the error #2: " + error?.response?.data?.detail || "Failed to save address.");
+            const errorMessage = error?.response?.data?.detail || t('AddressPage.failedToSave');
+            alert(errorMessage);
         }
     };
 
@@ -275,22 +276,36 @@ export default function AddressesPage() {
         setAddresses((prev) => prev.map((a) => ({...a, isDefault: a.id === id})));
     };
 
-    const handleDeleteAddress = (id) => {
+    const handleDeleteAddress = async (id) => {
         if (!window.confirm(t('AddressPage.deleteConfirmation'))) return;
 
-        const addressToDelete = addresses.find(a => a.id === id);
-        const updated = addresses.filter((a) => a.id !== id);
-        setAddresses(updated);
-
-        if (!isLoggedIn) {
-            localStorage.setItem("guestAddresses", JSON.stringify(updated));
-
-            // Remove stores for this address's zip code
-            if (addressToDelete) {
-                const storesMap = JSON.parse(localStorage.getItem("guestStoresMap") || "{}");
-                delete storesMap[addressToDelete.zip];
-                localStorage.setItem("guestStoresMap", JSON.stringify(storesMap));
+        try {
+            if (isLoggedIn) {
+                await axios.delete(`http://127.0.0.1:8000/api/address/${id}`, {
+                    headers: {
+                        Authorization: `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
             }
+
+            const addressToDelete = addresses.find(a => a.id === id);
+            const updated = addresses.filter((a) => a.id !== id);
+            setAddresses(updated);
+
+            if (!isLoggedIn) {
+                localStorage.setItem("guestAddresses", JSON.stringify(updated));
+
+                // Remove stores for this address's zip code
+                if (addressToDelete) {
+                    const storesMap = JSON.parse(localStorage.getItem("guestStoresMap") || "{}");
+                    delete storesMap[addressToDelete.zip];
+                    localStorage.setItem("guestStoresMap", JSON.stringify(storesMap));
+                }
+            }
+        } catch (error) {
+            console.error("Error deleting address:", error);
+            alert(t('AddressPage.deleteError') || "Failed to delete address");
         }
     };
 

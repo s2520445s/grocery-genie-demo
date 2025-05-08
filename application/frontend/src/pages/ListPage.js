@@ -7,7 +7,7 @@ import axios from 'axios';
 export default function ListPage() {
     const navigate = useNavigate();
     const {t} = useTranslation();
-    const [buttonValue] = useState(t('ListPage.saveNextButton'));
+    const [buttonValue] = useState(t('ListPage.nextButton'));
 
     const [lists, setLists] = useState([
         {
@@ -93,24 +93,74 @@ export default function ListPage() {
                 setUserStores([]); // Clear stores on error
             });
     }, [selectedAddressId, addresses]);
-    const handleNextOrSave = async () => {
+
+    // Load user's lists when component mounts
+    useEffect(() => {
         const token = localStorage.getItem('jwtToken');
         const userId = localStorage.getItem('userId');
 
-        // If user is not logged in, redirect to sign in page
+        if (!token || !userId) {
+            return;
+        }
+
+        axios.get(`http://localhost:8000/api/lists/user/${userId}`, {
+            headers: { Authorization: `Bearer ${token}` }
+        })
+            .then(response => {
+                if (response.data && response.data.length > 0) {
+                    const formattedLists = response.data.map(list => ({
+                        list_id: list.list_id,
+                        name: list.list_name,
+                        items: list.items.map(item => ({
+                            id: item.item_id,
+                            name: item.item_name,
+                            quantity: item.quantity.toString(),
+                            priority: item.priority === "high" ? "1" : item.priority === "medium" ? "2" : "3",
+                            category: item.category || ""
+                        })),
+                        reminders: {
+                            radius: list.notification_radius.toString(),
+                            notificationsPerDay: list.notifications_per_day.toString(),
+                            expiryDate: list.expiry_date || ""
+                        },
+                        isEditing: false
+                    }));
+                    setLists(formattedLists);
+                }
+            })
+            .catch(err => console.error("Failed to fetch lists:", err));
+    }, []);
+    const handleNext = () => {
+        const token = localStorage.getItem('jwtToken');
+        const userId = localStorage.getItem('userId');
+
         if (!token || !userId) {
             navigate('/signup');
             return;
         }
 
-        // If user is logged in, proceed with saving the list
-        const currentList = lists[selectedIndex];
-        const priorityMap = { "1": "low", "2": "medium", "3": "low" };
+        navigate('/dashboard');
+    };
+
+    const handleAddItem = async () => {
+        const token = localStorage.getItem('jwtToken');
+        const userId = localStorage.getItem('userId');
+
+        if (!token || !userId) {
+            navigate('/signup');
+            return;
+        }
+
+        const updatedLists = [...lists];
+        const currentList = updatedLists[selectedIndex];
+        const newItemWithId = { ...newItem, id: Date.now() };
+        currentList.items.push(newItemWithId);
+        setLists(updatedLists);
+
+        const priorityMap = { "1": "high", "2": "medium", "3": "low" };
         const payload = {
             list_name: currentList.name,
             category: "General",
-            user_id: parseInt(userId),
-            shared: false,
             notification_radius: parseInt(currentList.reminders.radius),
             notifications_per_day: parseInt(currentList.reminders.notificationsPerDay),
             expiry_date: currentList.reminders.expiryDate || null,
@@ -123,20 +173,32 @@ export default function ListPage() {
         };
 
         try {
-            await axios.post("http://localhost:8000/api/lists", payload, {
-                headers: { Authorization: `Bearer ${token}` }
-            });
-            navigate('/dashboard');
+            if (currentList.list_id) {
+                // Update existing list
+                await axios.put(`http://localhost:8000/api/lists/${currentList.list_id}`, payload, {
+                    headers: { Authorization: `Bearer ${token}` }
+                });
+            } else {
+                // Create new list
+                const response = await axios.post("http://localhost:8000/api/lists", {
+                    ...payload,
+                    user_id: parseInt(userId),
+                    shared: false
+                }, {
+                    headers: { Authorization: `Bearer ${token}` }
+                });
+
+                // Update the list_id in our state
+                if (response.data && response.data.list_id) {
+                    updatedLists[selectedIndex].list_id = response.data.list_id;
+                    setLists(updatedLists);
+                }
+            }
         } catch (err) {
             console.error("Error saving list:", err);
             alert("Failed to save list. Please try again.");
         }
-    };
 
-    const handleAddItem = () => {
-        const updatedLists = [...lists];
-        updatedLists[selectedIndex].items.push({ ...newItem, id: Date.now() });
-        setLists(updatedLists);
         setNewItem({ category: "", name: "", quantity: "", priority: "3" });
         setShowItemModal(false);
     };
@@ -160,12 +222,26 @@ export default function ListPage() {
 
     const handleSelectList = (index) => setSelectedIndex(index);
 
-    const handleRemoveList = (index) => {
+    const handleRemoveList = async (index) => {
         if (lists.length > 1) {
-            const updatedLists = lists.filter((_, i) => i !== index);
-            setLists(updatedLists);
-            if (selectedIndex === index) setSelectedIndex(0);
-            else if (selectedIndex > index) setSelectedIndex(selectedIndex - 1);
+            const token = localStorage.getItem('jwtToken');
+            const list = lists[index];
+
+            try {
+                if (list.list_id) {
+                    await axios.delete(`http://localhost:8000/api/lists/${list.list_id}`, {
+                        headers: { Authorization: `Bearer ${token}` }
+                    });
+                }
+
+                const updatedLists = lists.filter((_, i) => i !== index);
+                setLists(updatedLists);
+                if (selectedIndex === index) setSelectedIndex(0);
+                else if (selectedIndex > index) setSelectedIndex(selectedIndex - 1);
+            } catch (err) {
+                console.error("Failed to delete list:", err);
+                alert("Failed to delete list. Please try again.");
+            }
         }
     };
 
@@ -379,7 +455,7 @@ export default function ListPage() {
             </Modal>
 
             {/* Save Button */}
-            <button className="btn btn-success position-fixed bottom-0 end-0 m-3" style={{ zIndex: 1000 }} onClick={handleNextOrSave}>
+            <button className="btn btn-success position-fixed bottom-0 end-0 m-3" style={{ zIndex: 1000 }} onClick={handleNext}>
                 {buttonValue}
             </button>
         </div>

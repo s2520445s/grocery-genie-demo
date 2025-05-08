@@ -1,6 +1,6 @@
-from sqlalchemy import Column, Integer, String, DateTime, Float, ForeignKey, Boolean, Text, Date
+from sqlalchemy import Column, Integer, String, DateTime, Float, ForeignKey, Boolean, Date
 from database import Base
-from datetime import datetime, timedelta
+from datetime import datetime, UTC
 from sqlalchemy.orm import relationship
 
 
@@ -52,7 +52,7 @@ class User(Base):
     username = Column(String, index=True)
     email = Column(String, unique=True, index=True)
     password_hash = Column(String)
-    account_creation_date = Column(DateTime, default=datetime.utcnow)
+    account_creation_date = Column(DateTime, default=lambda: datetime.now(UTC))
     location = Column(Integer)
     address = relationship("Address", back_populates="user")
 
@@ -70,7 +70,7 @@ class List(Base):
     notification_radius = Column(Float)
     notifications_per_day = Column(Integer)
     expiry_date = Column(Date)
-    created_at = Column(DateTime, default=datetime.utcnow)
+    created_at = Column(DateTime, default=lambda: datetime.now(UTC))
 
     user_id = Column(Integer, ForeignKey("users.user_id"))  # recipient
     creator_user_id = Column(Integer, ForeignKey("users.user_id"), nullable=True)  # original creator
@@ -100,6 +100,6 @@ class ActivityLog(Base):
     user_id = Column(Integer, ForeignKey("users.user_id"))
     action = Column(String, nullable=False)
     details = Column(String, nullable=False)
-    date = Column(DateTime, default=datetime.utcnow, nullable=False)
+    date = Column(DateTime, default=lambda: datetime.now(UTC), nullable=False)
 
     user = relationship("User", back_populates="activity_logs")
