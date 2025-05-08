@@ -43,7 +43,7 @@ export default function AddressesPage() {
       }
   
       if (loggedIn && token) {
-          axios.get(`http://127.0.0.1:8000/api/address/${userId}`, {
+          axios.get(`http://54.176.186.232:8000/api/address/${userId}`, {
               headers: { Authorization: `Bearer ${token}` }
           })
           .then(res => {
@@ -143,12 +143,12 @@ export default function AddressesPage() {
 
         const fetchNearbyStores = async (zipCode) => {
             try {
-                const geoRes = await axios.get("http://127.0.0.1:8000/api/geocodeNotLoggedIn", {
+                const geoRes = await axios.get("http://54.176.186.232:8000/api/geocodeNotLoggedIn", {
                     params: { zip_code: zipCode }
                 });
 
                 const { latitude, longitude } = geoRes.data;
-                const storeRes = await axios.get("http://127.0.0.1:8000/api/storeSearchNotLoggedIn", {
+                const storeRes = await axios.get("http://54.176.186.232:8000/api/storeSearchNotLoggedIn", {
                     params: { latitude, longitude }
                 });
 
@@ -206,7 +206,7 @@ export default function AddressesPage() {
         // Logged-in user: call backend
         console.log("Submitting payload:", payload);
         try {
-            const res = await axios.post("http://127.0.0.1:8000/api/address", payload, {
+            const res = await axios.post("http://54.176.186.232:8000/api/address", payload, {
                 headers: {
                     Authorization: `Bearer ${token}`
                 }
@@ -219,7 +219,7 @@ export default function AddressesPage() {
             const user_id = parseInt(localStorage.getItem("userId"));
 
             try {
-                await axios.post("http://127.0.0.1:8000/api/PostUserStores", null, {
+                await axios.post("http://54.176.186.232:8000/api/PostUserStores", null, {
                     params: { user_id, address_id },
                     headers: { Authorization: `Bearer ${token}` }
                 });

@@ -44,7 +44,7 @@ export default function ListPage() {
         }
 
         // Logged-in user - get addresses from API
-        axios.get(`http://localhost:8000/api/get_addresses?user_id=${userId}`, {
+        axios.get(`http://54.176.186.232:8000/api/get_addresses?user_id=${userId}`, {
             headers: { Authorization: `Bearer ${token}` }
         })
             .then(response => setAddresses(response.data))
@@ -84,7 +84,7 @@ export default function ListPage() {
         }
 
         // Logged-in user - get stores from API
-        axios.get(`http://localhost:8000/user_stores?user_id=${userId}&address_id=${selectedAddressId}`, {
+        axios.get(`http://54.176.186.232:8000/user_stores?user_id=${userId}&address_id=${selectedAddressId}`, {
             headers: { Authorization: `Bearer ${token}` }
         })
             .then(response => setUserStores(response.data))
@@ -123,7 +123,7 @@ export default function ListPage() {
         };
 
         try {
-            await axios.post("http://localhost:8000/api/lists", payload, {
+            await axios.post("http://54.176.186.232:8000/api/lists", payload, {
                 headers: { Authorization: `Bearer ${token}` }
             });
             navigate('/dashboard');

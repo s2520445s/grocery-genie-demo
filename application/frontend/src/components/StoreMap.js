@@ -23,7 +23,7 @@ const StoreMap = ({ onMapReady }) => {
     }
 
     // Fetch store data from backend
-    fetch('http://localhost:8000/api/all-stores-with-coords')
+    fetch('http://54.176.186.232:8000/api/all-stores-with-coords')
       .then(res => res.json())
       .then(stores => {
         stores.forEach(store => {
