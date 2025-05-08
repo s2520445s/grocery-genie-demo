@@ -19,7 +19,7 @@ const validStates = {
 export default function AddressesPage() {
   
   const [errors, setErrors] = useState({});
-  const [buttonValue,setButtonValue] = useState("Sign Up");
+  const buttonValue = "Sign Up";
   const token = localStorage.getItem("jwtToken");
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   
@@ -115,15 +115,18 @@ export default function AddressesPage() {
         const geoRes = await axios.get("http://127.0.0.1:8000/api/geocodeNotLoggedIn", {
           params: { zip_code: zipCode }
         });
-  
+
         const { latitude, longitude } = geoRes.data;
         const storeRes = await axios.get("http://127.0.0.1:8000/api/storeSearchNotLoggedIn", {
           params: { latitude, longitude }
         });
-  
+
         const stores = storeRes.data.stores;
-        localStorage.setItem("guestStores", JSON.stringify(stores));
-        console.log("Fetched and saved guest stores:", stores);
+        // Store the stores with the zip code as the key
+        const existingStores = JSON.parse(localStorage.getItem("guestStoresMap") || "{}");
+        existingStores[zipCode] = stores;
+        localStorage.setItem("guestStoresMap", JSON.stringify(existingStores));
+        console.log("Fetched and saved guest stores for zip:", zipCode, stores);
       } catch (err) {
         console.error("Failed to fetch nearby stores:", err);
       }
@@ -243,19 +246,21 @@ export default function AddressesPage() {
   const handleDeleteAddress = (id) => {
     if (!window.confirm("Are you sure you want to delete this address?")) return;
 
+    const addressToDelete = addresses.find(a => a.id === id);
     const updated = addresses.filter((a) => a.id !== id);
     setAddresses(updated);
 
     if (!isLoggedIn) {
       localStorage.setItem("guestAddresses", JSON.stringify(updated));
 
-      if (updated.length === 0) {
-        localStorage.removeItem("guestStores");
+      // Remove stores for this address's zip code
+      if (addressToDelete) {
+        const storesMap = JSON.parse(localStorage.getItem("guestStoresMap") || "{}");
+        delete storesMap[addressToDelete.zip];
+        localStorage.setItem("guestStoresMap", JSON.stringify(storesMap));
       }
     }
   };
-
-
 
   const handleEditAddress = (address) => {
     setEditingAddressId(address.id);

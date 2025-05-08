@@ -15,8 +15,6 @@ export default function ListPage() {
       isEditing: false,
     }
   ]);
-  const [guestData, setGuestData] = useState([]); 
-  const [expandedAddressId, setExpandedAddressId] = useState(null);
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [showItemModal, setShowItemModal] = useState(false);
   const [newItem, setNewItem] = useState({ category: "", name: "", quantity: "", priority: "3" });
@@ -31,36 +29,79 @@ export default function ListPage() {
     const userId = localStorage.getItem("userId");
 
     if (!token || !userId) {
-      navigate("/list");
+      // Guest user - get addresses from local storage
+      const guestAddresses = JSON.parse(localStorage.getItem("guestAddresses") || "[]");
+      setAddresses(guestAddresses.map((addr, index) => ({
+        address_id: index + 1,
+        street: addr.address,
+        city: addr.city,
+        state: addr.state,
+        zip: addr.zip
+      })));
       return;
     }
 
-    // Get addresses
+    // Logged-in user - get addresses from API
     axios.get(`http://localhost:8000/api/get_addresses?user_id=${userId}`, {
       headers: { Authorization: `Bearer ${token}` }
     })
-    .then(res => setAddresses(res.data))
+    .then(response => setAddresses(response.data))
     .catch(err => console.error("Failed to fetch addresses", err));
-  }, [navigate]);
+  }, []);
 
   useEffect(() => {
+    if (!selectedAddressId) {
+      setUserStores([]); // Clear stores when no address is selected
+      return;
+    }
+
     const token = localStorage.getItem("jwtToken");
     const userId = localStorage.getItem("userId");
 
-    if (selectedAddressId && token && userId) {
-      axios.get(`http://localhost:8000/user_stores?user_id=${userId}&address_id=${selectedAddressId}`, {
-        headers: { Authorization: `Bearer ${token}` }
-      })
-      .then(res => setUserStores(res.data))
-      .catch(err => console.error("Failed to fetch stores", err));
-    }
-  }, [selectedAddressId]);
+    if (!token || !userId) {
+      // Guest user - get stores from local storage
+      const selectedAddress = addresses.find(addr => addr.address_id === parseInt(selectedAddressId));
+      if (!selectedAddress) {
+        setUserStores([]);
+        return;
+      }
 
+      // Get stores for the selected address's zip code
+      const storesMap = JSON.parse(localStorage.getItem("guestStoresMap") || "{}");
+      const stores = storesMap[selectedAddress.zip] || [];
+      console.log('Selected Address:', selectedAddress);
+      console.log('Stores for zip', selectedAddress.zip, ':', stores);
+
+      setUserStores(stores.map((store, index) => ({
+        store_id: index + 1,
+        store_name: store.name,
+        yelp_rating: store.rating,
+        address: store.location?.address1
+      })));
+      return;
+    }
+
+    // Logged-in user - get stores from API
+    axios.get(`http://localhost:8000/user_stores?user_id=${userId}&address_id=${selectedAddressId}`, {
+      headers: { Authorization: `Bearer ${token}` }
+    })
+    .then(response => setUserStores(response.data))
+    .catch(err => {
+      console.error("Failed to fetch stores", err);
+      setUserStores([]); // Clear stores on error
+    });
+  }, [selectedAddressId, addresses]);
   const handleNextOrSave = async () => {
     const token = localStorage.getItem('jwtToken');
     const userId = localStorage.getItem('userId');
-    if (!token || !userId) return navigate('/address');
 
+    // If user is not logged in, redirect to sign in page
+    if (!token || !userId) {
+      navigate('/signup');
+      return;
+    }
+
+    // If user is logged in, proceed with saving the list
     const currentList = lists[selectedIndex];
     const priorityMap = { "1": "low", "2": "medium", "3": "low" };
     const payload = {
@@ -80,7 +121,7 @@ export default function ListPage() {
     };
 
     try {
-      const res = await axios.post("http://localhost:8000/api/lists", payload, {
+      await axios.post("http://localhost:8000/api/lists", payload, {
         headers: { Authorization: `Bearer ${token}` }
       });
       navigate('/dashboard');
@@ -126,12 +167,7 @@ export default function ListPage() {
     }
   };
 
-  const saveEdit = (index, newName) => {
-    const updatedLists = [...lists];
-    updatedLists[index].name = newName;
-    updatedLists[index].isEditing = false;
-    setLists(updatedLists);
-  };
+
 
   return (
     <div className="container-fluid mt-4">
@@ -165,11 +201,13 @@ export default function ListPage() {
                 onChange={(e) => setSelectedStoreId(e.target.value)}
               >
                 <option value="" disabled>Select a store</option>
-                {userStores.map(store => (
-                  <option key={store.store_id} value={store.store_id}>
-                    {store.store_name} (Rating: {store.yelp_rating || "N/A"})
-                  </option>
-                ))}
+                {[...userStores]
+                  .sort((a, b) => (b.yelp_rating || 0) - (a.yelp_rating || 0))
+                  .map(store => (
+                    <option key={store.store_id} value={store.store_id}>
+                      {store.store_name} (Rating: {store.yelp_rating || "N/A"})
+                    </option>
+                  ))}
               </select>
             </div>
           )}
@@ -295,22 +333,19 @@ export default function ListPage() {
         <Modal.Header closeButton><Modal.Title>Add New Item</Modal.Title></Modal.Header>
         <Modal.Body>
           <Form>
-            <Form.Group><Form.Label>Category</Form.Label>
-              <Form.Select value={newItem.category} onChange={(e) => setNewItem({...newItem, category: e.target.value})}>
-                <option>Dairy</option><option>Fruits</option><option>Vegetables</option><option>Meat</option>
-                <option>Frozen</option><option>Canned Goods</option><option>Bread & Bakery</option>
-              </Form.Select>
-            </Form.Group>
-            <Form.Group><Form.Label>Item Name</Form.Label>
+            <Form.Group className="mb-3">
+              <Form.Label>Item Name</Form.Label>
               <Form.Control value={newItem.name} onChange={(e) => setNewItem({...newItem, name: e.target.value})} />
             </Form.Group>
-            <Form.Group><Form.Label>Quantity</Form.Label>
+            <Form.Group className="mb-3">
+              <Form.Label>Quantity</Form.Label>
               <Form.Control type="number" value={newItem.quantity} onChange={(e) => {
                 const value = Math.min(100, Math.max(1, parseInt(e.target.value) || ""));
                 setNewItem({...newItem, quantity: value });
               }} />
             </Form.Group>
-            <Form.Group><Form.Label>Priority</Form.Label>
+            <Form.Group className="mb-3">
+              <Form.Label>Priority</Form.Label>
               <Form.Select value={newItem.priority} onChange={(e) => setNewItem({...newItem, priority: e.target.value})}>
                 <option value="1">High</option><option value="2">Medium</option><option value="3">Low</option>
               </Form.Select>
