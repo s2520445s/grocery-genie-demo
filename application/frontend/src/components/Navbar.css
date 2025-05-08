@@ -1,16 +1,55 @@
 .custom-navbar {
-    background-color: white;
-  }
-  
-  .custom-navbar .navbar-brand,
-  .custom-navbar .nav-link,
-  .custom-navbar .nav-link.active {
-    color: rgb(12, 137, 12) !important;
-  }
-  
-  .custom-navbar .nav-link:hover {
-    color: rgb(0, 100, 0) !important; /* Darker green on hover */
-    text-decoration: underline; /* Optional: adds underline on hover */
-    cursor: pointer;
-  }
-  
+  background-color: white;
+}
+
+.custom-navbar .navbar-brand,
+.custom-navbar .nav-link,
+.custom-navbar .nav-link.active {
+  color: rgb(12, 137, 12) !important;
+}
+
+.custom-navbar .nav-link:hover {
+  color: rgb(0, 100, 0) !important; /* Darker green on hover */
+  text-decoration: underline; /* Optional: adds underline on hover */
+  cursor: pointer;
+}
+
+.stores-dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: 100%;
+  max-height: 300px;
+  overflow-y: auto;
+  background-color: white;
+  border: 1px solid #ccc;
+  z-index: 1000;
+  box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.1);
+  margin-top: 0.5rem;
+  border-radius: 8px;
+}
+
+.store-item {
+  padding: 10px;
+  border-bottom: 1px solid #eee;
+}
+
+.store-item:last-child {
+  border-bottom: none;
+}
+
+.store-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.store-rating {
+  font-size: 0.85rem;
+  color: #888;
+}
+
+.store-address {
+  font-size: 0.8rem;
+  color: #666;
+}

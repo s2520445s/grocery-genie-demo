@@ -15,9 +15,14 @@ class AddressCreate(BaseModel):
     zip_code: str
     user_id: int
 
+    class Config:
+        orm_mode = True
+        from_attributes = True
+
 @router.post("/api/address")
 def create_address(address: AddressCreate, db: Session = Depends(get_db)):
     # Normalize input for matching
+    print("This one is router.post")
     user_id = address.user_id
     street = address.street.strip()
     city = address.city.strip()

@@ -133,9 +133,10 @@ def get_db():
     finally:
         db.close()
 
+
 @app.post("/api/address")
-def create_address(address_data: AddressCreate, db: Session = Depends(get_db),
-                    current_user: User = Depends(get_current_user)):
+def create_address(address_data: AddressCreate, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    print("This is the second app.post")
     new_address = Address(
         street=address_data.street,
         city=address_data.city,

@@ -173,6 +173,7 @@ export default function AddressesPage() {
 
 
         // Logged-in user: call backend
+        console.log("Submitting payload:", payload);
         try {
             const res = await axios.post("http://127.0.0.1:8000/api/address", payload, {
                 headers: {
@@ -180,7 +181,7 @@ export default function AddressesPage() {
                 }
             });
 
-            alert(res.data.message || "Address saved!");
+            alert("This is error #1: " + res.data.message || "Address saved!");
             await fetchNearbyStores(newAddress.zip);
 
             const address_id = res.data.address_id;
@@ -233,7 +234,7 @@ export default function AddressesPage() {
             setErrors({});
         } catch (error) {
             console.error("Error saving address:", error);
-            alert(error?.response?.data?.detail || "Failed to save address.");
+            alert("This is the error #2: " + error?.response?.data?.detail || "Failed to save address.");
         }
     };
 
@@ -299,7 +300,7 @@ export default function AddressesPage() {
                                 state: "",
                                 zip: "",
                                 type: "home",
-                                user_id: null,
+                                user_id: parseInt(localStorage.getItem("userId")),
                             });
                             setErrors({});
                         }}
