@@ -1,15 +1,17 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Modal, Button, Form } from "react-bootstrap";
+import { useTranslation } from 'react-i18next';
 import axios from 'axios';
 
 export default function ListPage() {
     const navigate = useNavigate();
-    const [buttonValue] = useState("Save & Next");
+    const {t} = useTranslation();
+    const [buttonValue] = useState(t('ListPage.saveNextButton'));
 
     const [lists, setLists] = useState([
         {
-            name: "Groceries",
+            name: t('ListPage.listNameDefault'),
             items: [],
             reminders: { radius: "500", notificationsPerDay: "1", expiryDate: "" },
             isEditing: false,
@@ -147,7 +149,7 @@ export default function ListPage() {
 
     const handleAddList = () => {
         const newList = {
-            name: `List ${lists.length + 1}`,
+            name: `${t('ListPage.listName')} ${lists.length + 1}`,
             items: [],
             reminders: { radius: "500", notificationsPerDay: "1", expiryDate: "" },
             isEditing: false,
@@ -176,13 +178,13 @@ export default function ListPage() {
                 <div className="col-md-3">
                     {/* Address Dropdown */}
                     <div className="mb-3">
-                        <label className="form-label">Select Address</label>
+                        <label className="form-label">{t('ListPage.selectAddress')}</label>
                         <select
                             className="form-select"
                             value={selectedAddressId || ""}
                             onChange={(e) => setSelectedAddressId(e.target.value)}
                         >
-                            <option value="" disabled>Select an address</option>
+                            <option value="" disabled>{t('ListPage.selectAnAddress')}</option>
                             {addresses.map(addr => (
                                 <option key={addr.address_id} value={addr.address_id}>
                                     {addr.street}, {addr.city}
@@ -194,18 +196,18 @@ export default function ListPage() {
                     {/* Store Dropdown */}
                     {selectedAddressId && (
                         <div className="mb-4">
-                            <label className="form-label">Select Store</label>
+                            <label className="form-label">{t('ListPage.selectStore')}</label>
                             <select
                                 className="form-select"
                                 value={selectedStoreId || ""}
                                 onChange={(e) => setSelectedStoreId(e.target.value)}
                             >
-                                <option value="" disabled>Select a store</option>
+                                <option value="" disabled>{t('ListPage.selectAStore')}</option>
                                 {[...userStores]
                                     .sort((a, b) => (b.yelp_rating || 0) - (a.yelp_rating || 0))
                                     .map(store => (
                                         <option key={store.store_id} value={store.store_id}>
-                                            {store.store_name} (Rating: {store.yelp_rating || "N/A"})
+                                            {store.store_name} ({t('ListPage.rating')} {store.yelp_rating || "N/A"})
                                         </option>
                                     ))}
                             </select>
@@ -214,8 +216,8 @@ export default function ListPage() {
 
                     {/* Lists */}
                     <div className="d-flex justify-content-between align-items-center mb-3">
-                        <h5>Your Lists</h5>
-                        <button className="btn btn-sm btn-success" onClick={handleAddList}>+ New List</button>
+                        <h5>{t('ListPage.title')}</h5>
+                        <button className="btn btn-sm btn-success" onClick={handleAddList}>{t('ListPage.addList')}</button>
                     </div>
                     <div className="list-group btn-success">
                         {lists.map((list, index) => (
@@ -246,23 +248,23 @@ export default function ListPage() {
                     <div className="card">
                         <div className="card-header d-flex justify-content-between align-items-center">
                             <h5 className="mb-0">{lists[selectedIndex].name}</h5>
-                            <button className="btn btn-success" onClick={() => setShowItemModal(true)}>+ Add Item</button>
+                            <button className="btn btn-success" onClick={() => setShowItemModal(true)}>{t('ListPage.addItem')}</button>
                         </div>
                         <div className="card-body">
                             {lists[selectedIndex].items.length === 0 ? (
                                 <div className="text-center py-5">
-                                    <h5 className="mt-3">No items in this list</h5>
-                                    <p className="text-muted">Click "Add Item" to get started</p>
+                                    <h5 className="mt-3">{t('ListPage.itemHeader')}</h5>
+                                    <p className="text-muted">{t('ListPage.itemDescription')}</p>
                                 </div>
                             ) : (
                                 <table className="table">
                                     <thead>
                                     <tr>
-                                        <th>Priority</th>
-                                        <th>Category</th>
-                                        <th>Item</th>
-                                        <th>Quantity</th>
-                                        <th>Actions</th>
+                                        <th>{t('ListPage.groceryMenuPriority')}</th>
+                                        <th>{t('ListPage.groceryMenuCategory')}</th>
+                                        <th>{t('ListPage.groceryMenuItem')}</th>
+                                        <th>{t('ListPage.groceryMenuQuantity')}</th>
+                                        <th>{t('ListPage.groceryMenuActions')}</th>
                                     </tr>
                                     </thead>
                                     <tbody>
@@ -273,11 +275,11 @@ export default function ListPage() {
                                                 <td><span className={`badge ${
                                                     item.priority === "1" ? "bg-danger" :
                                                         item.priority === "2" ? "bg-warning" : "bg-info"
-                                                }`}>{item.priority === "1" ? "High" : item.priority === "2" ? "Medium" : "Low"}</span></td>
+                                                }`}>{item.priority === "1" ? t('ListPage.groceryMenuPriorityHigh') : item.priority === "2" ? t('ListPage.groceryMenuPriorityMedium') : t('ListPage.groceryMenuPriorityLow')}</span></td>
                                                 <td>{item.category || "-"}</td>
                                                 <td>{item.name}</td>
                                                 <td>{item.quantity || "-"}</td>
-                                                <td><button className="btn btn-sm btn-outline-danger" onClick={() => handleRemoveItem(item.id)}>Remove</button></td>
+                                                <td><button className="btn btn-sm btn-outline-danger" onClick={() => handleRemoveItem(item.id)}>{t('ListPage.groceryMenuRemove')}</button></td>
                                             </tr>
                                         ))}
                                     </tbody>
@@ -288,9 +290,9 @@ export default function ListPage() {
 
                     {/* Reminder Settings */}
                     <div className="card mt-4">
-                        <div className="card-header"><h5 className="mb-0">Reminder Settings</h5></div>
+                        <div className="card-header"><h5 className="mb-0">{t('ListPage.reminderSettings')}</h5></div>
                         <div className="card-body">
-                            <label className="form-label">Notification Radius (feet)</label>
+                            <label className="form-label">{t('ListPage.notificationRadius')}</label>
                             <input type="range" className="form-range" min="100" max="5000" step="100"
                                    value={lists[selectedIndex].reminders.radius}
                                    onChange={(e) => {
@@ -299,9 +301,9 @@ export default function ListPage() {
                                        setLists(updatedLists);
                                    }}
                             />
-                            <div className="text-center">{lists[selectedIndex].reminders.radius} ft</div>
+                            <div className="text-center">{lists[selectedIndex].reminders.radius} {t('ListPage.notifRadiusUnit')}</div>
 
-                            <label className="form-label mt-3">Notifications Per Day</label>
+                            <label className="form-label mt-3">{t('ListPage.notifPerDay')}</label>
                             <input type="number" className="form-control" min="1" max="10"
                                    value={lists[selectedIndex].reminders.notificationsPerDay}
                                    onChange={(e) => {
@@ -314,7 +316,7 @@ export default function ListPage() {
                                    }}
                             />
 
-                            <label className="form-label mt-3">Expiry Date</label>
+                            <label className="form-label mt-3">{t('ListPage.expireDate')}</label>
                             <input type="date" className="form-control"
                                    value={lists[selectedIndex].reminders.expiryDate}
                                    onChange={(e) => {

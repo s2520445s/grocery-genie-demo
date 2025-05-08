@@ -62,7 +62,12 @@
     "addMenuPriorityLow": "Low Priority",
     "addMenuCancel": "Cancel",
     "addMenuAddButton": "Add Item",
-    "saveNextButton": "Save & Next"
+    "saveNextButton": "Save & Next",
+    "selectAddress": "Select Address",
+    "selectAnAddress": "Select an address",
+    "selectStore": "Select Store",
+    "selectAStore": "Select a store",
+    "rating": "Rating: "
   },
 
   "DashboardPage": {
