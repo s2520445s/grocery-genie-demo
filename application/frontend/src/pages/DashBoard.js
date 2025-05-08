@@ -38,10 +38,11 @@ export default function DashboardPage() {
 
   // Helper function to show a notification
   const token = localStorage.getItem("jwtToken")
+  const fetchedStoresRef = useRef(false);
   function showNotification(title, message) {
     console.log("This is first step");
     if (Notification.permission === "granted") {
-      console.log("Ok it comes here!");
+      //console.log("Ok it comes here!");
       console.log("Sending notification:", title, message);
       alert(`${title}, ${message}`);
       new Notification(title, { body: message });
@@ -54,7 +55,7 @@ export default function DashboardPage() {
     axios.get(`http://localhost:8000/user_stores?user_id=${userId}&address_id=${addressId}`, {
       headers: { Authorization: `Bearer ${token}` }
     }).then (res => {
-      console.log(res.data);
+      //console.log(res.data);
       for(let i = 0; i < res.data.length; i++)
       {
         storeNames.push(res.data[i].store_name);
@@ -62,40 +63,16 @@ export default function DashboardPage() {
       console.log(storeNames);
 
       if (storeNames && storeNames.length > 0) {
-        for(let i = 0; i < storeNames.length; i++)
+        for(let i = 0; i < 2; i++)
         {
-          console.log("It comes here so that's good");
+          //console.log("It comes here so that's good");
           showNotification("GROCERY REMINDER", `${[storeNames[i]]} is nearby`);
         }
       }
 
-
-
-
-
     }).catch(err => {
       console.log("Failed to get stores", err);
     })
-  
-    // if (!response.ok) {
-    //   console.error("Failed to get stores");
-    //   return;
-    // }
-  
-    // const data = await response.json();
-    // const storeNames = data.stores;
-    console.log("Store Names Length: " + storeNames.length + " ");
-    // if (storeNames && storeNames.length > 0) {
-    //   for(let i = 0; i < storeNames.length; i++)
-    //   {
-    //     console.log("It comes here so that's good");
-    //     showNotification("GROCERY REMINDER", `${[storeNames[i]]} is nearby`);
-    //   }
-    // }
-      // storeNames.forEach((name) => {
-      //   showNotification("GROCERY REMINDER", `${name} is nearby`);
-      // });
-    //}
   }
 
   useEffect(() => {
@@ -177,7 +154,8 @@ export default function DashboardPage() {
     }
     const userId = localStorage.getItem("userId");
 
-    if (savedAddress && userId) {
+    if (savedAddress && userId && !fetchedStoresRef.current) {
+      fetchedStoresRef.current = true;
       fetchNearbyStores(userId, savedAddress.address_id);
     }
   }, [savedAddress]);
