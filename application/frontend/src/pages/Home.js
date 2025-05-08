@@ -20,7 +20,7 @@ function Home() {
         </div>
         <div className="col-md-6 text-center mt-4 mt-md-0">
           <h4>{t('HomePage.ready')}</h4>
-          <Link to="/list" className="btn custom-btn-green btn-lg mb-3 w-75 mt-3">
+          <Link to="/address" className="btn custom-btn-green btn-lg mb-3 w-75 mt-3">
             {t('HomePage.getStarted')}
           </Link>
           <br />

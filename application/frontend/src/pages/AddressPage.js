@@ -21,7 +21,7 @@ export default function AddressesPage() {
 
     const [errors, setErrors] = useState({});
     const {t} = useTranslation();
-    const [buttonValue, setButtonValue] = useState("Sign Up");
+    const [buttonValue, setButtonValue] = useState("Save & Next");
     const token = localStorage.getItem("jwtToken");
     const [isLoggedIn, setIsLoggedIn] = useState(false);
 
@@ -33,7 +33,7 @@ export default function AddressesPage() {
       if (loggedIn) {
           setButtonValue("Go To DashBoard");
       } else {
-          setButtonValue("Sign Up");
+          setButtonValue("Save & Next");
       }
   
       const guestData = localStorage.getItem("guestAddresses");

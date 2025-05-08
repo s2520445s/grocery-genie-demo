@@ -276,7 +276,7 @@ export default function ListPage() {
                                                     item.priority === "1" ? "bg-danger" :
                                                         item.priority === "2" ? "bg-warning" : "bg-info"
                                                 }`}>{item.priority === "1" ? t('ListPage.groceryMenuPriorityHigh') : item.priority === "2" ? t('ListPage.groceryMenuPriorityMedium') : t('ListPage.groceryMenuPriorityLow')}</span></td>
-                                                <td>{item.category || "-"}</td>
+                                                <td>{item.category || "Dairy"}</td>
                                                 <td>{item.name}</td>
                                                 <td>{item.quantity || "-"}</td>
                                                 <td><button className="btn btn-sm btn-outline-danger" onClick={() => handleRemoveItem(item.id)}>{t('ListPage.groceryMenuRemove')}</button></td>
@@ -335,19 +335,37 @@ export default function ListPage() {
                 <Modal.Header closeButton><Modal.Title>Add New Item</Modal.Title></Modal.Header>
                 <Modal.Body>
                     <Form>
+  `                      <Form.Group className="mb-3">
+                          <Form.Label>Category</Form.Label>
+                          <Form.Select 
+                            value={newItem.category}
+                            onChange={(e) => setNewItem({...newItem, category: e.target.value})}
+                          >
+                            <option value="Dairy">Dairy</option>
+                            <option value="Fruits">Fruits</option>
+                            <option value="Vegetables">Vegetables</option>
+                            <option value="Bread & Bakery">Bread & Bakery</option>
+                            <option value="Meat">Meat</option>
+                            <option value="Frozen">Frozen</option>
+                            <option value="Canned Goods">Canned Goods</option>
+                            <option value="Dry Goods">Dry Goods</option>
+                            <option value="Other">Other</option>
+                          </Form.Select>
+                        </Form.Group>
                         <Form.Group className="mb-3">
                             <Form.Label>Item Name</Form.Label>
-                            <Form.Control value={newItem.name} onChange={(e) => setNewItem({...newItem, name: e.target.value})} />
+                            <Form.Control value={newItem.name} placeholder="Item Name (e.g. Milk)" onChange={(e) => setNewItem({...newItem, name: e.target.value})} />
                         </Form.Group>
                         <Form.Group className="mb-3">
                             <Form.Label>Quantity</Form.Label>
-                            <Form.Control type="number" value={newItem.quantity} onChange={(e) => {
+                            <Form.Control type="number" value={newItem.quantity} placeholder="Quantity (e.g. 1, 2, 3, etc...)" onChange={(e) => {
                                 const value = Math.min(100, Math.max(1, parseInt(e.target.value) || ""));
                                 setNewItem({...newItem, quantity: value });
                             }} />
                         </Form.Group>
                         <Form.Group className="mb-3">
                             <Form.Label>Priority</Form.Label>
+                            <p>(e.g. the higher the priority the more important the item)</p>
                             <Form.Select value={newItem.priority} onChange={(e) => setNewItem({...newItem, priority: e.target.value})}>
                                 <option value="1">High</option><option value="2">Medium</option><option value="3">Low</option>
                             </Form.Select>
