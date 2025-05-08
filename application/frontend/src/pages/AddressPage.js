@@ -302,7 +302,7 @@ export default function AddressesPage() {
                                 state: "",
                                 zip: "",
                                 type: t('AddressPage.defaultAddressType'),
-                                user_id: null,
+                                user_id: parseInt(localStorage.getItem("userId")),
                             });
                             setErrors({});
                         }}
