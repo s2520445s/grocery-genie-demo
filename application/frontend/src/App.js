@@ -1,6 +1,7 @@
 // import './App.css';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 //import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import "./i18n";
 
 import Navbar from "./components/Navbar";
 import Home from "./pages/Home";

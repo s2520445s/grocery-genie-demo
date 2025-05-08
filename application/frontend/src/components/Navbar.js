@@ -4,6 +4,14 @@ import './Navbar.css'
 
 function Navbar() {
     // for invalid inputs
+import { Link, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import LanguageSwitcher from './LanguageSwitcher';
+import './Navbar.css';
+
+function Navbar() {
+    const {t} = useTranslation();
+
     const sampleZipcodes = ['94132', '10001', '60614', '30301', '75201'];
     const [zipcode, setZipcode] = useState('');
     const [stores, setStores] = useState([]);
@@ -89,16 +97,38 @@ function Navbar() {
                             </li>
                             <li className="nav-item">
                                 <a className="nav-link" href="/aboutus">About Us</a>
+                                <Link className="nav-link" to="/features">{t('Navbar.features')}</Link>
+                            </li>
+                            <li className="nav-item">
+                                <Link className="nav-link" to="/contact">{t('Navbar.contact')}</Link>
+                            </li>
+                            <li className="nav-item">
+                                <Link className="nav-link" to="/aboutus">{t('Navbar.aboutUs')}</Link>
                             </li>
                         </ul>
                         <ul className="navbar-nav">
                             <a className="nav-link me-3" href="/login">Sign In</a>
                         </ul>
+                            {isLoggedIn ? (
+                                <button 
+                                    className="nav-link me-3 btn btn-link" 
+                                    onClick={handleSignOut}
+                                    style={{ border: 'none', background: 'none', cursor: 'pointer' }}
+                                >
+                                    {t('Navbar.signOut')}
+                                </button>
+                            ) : (
+                                <Link className="nav-link me-3" to="/login">{t('Navbar.signIn')}</Link>
+                            )}
+                        </ul>
+                        <div className="p-2">
+                            <LanguageSwitcher />
+                        </div>
                         <div className="d-flex position-relative">
                             <input
                                 className="form-control me-2"
                                 type="search"
-                                placeholder="Enter ZIP Code"
+                                placeholder={t('Navbar.placeholder')}
                                 value={zipcode}
                                 onChange={(e) => {
                                     setZipcode(e.target.value);
