@@ -1,0 +1,361 @@
+{
+  "Navbar": {
+    "home": "Inicio",
+    "features": "Características",
+    "contact": "Contacto",
+    "aboutUs": "Sobre nosotros",
+    "signIn": "Iniciar sesión",
+    "signOut": "Cerrar Sesión",
+    "placeholder": "código postal",
+    "search": "Buscar"
+  },
+  
+  "HomePage": {
+    "welcome": "Bienvenido a GroceryGenie 🛒",
+    "description": "Recibe recordatorios inteligentes según su ubicación actual; te avisaremos cuando estés cerca de una tienda que tenga productos en su lista de la compra.",
+    "ready": "¿Listo para empezar?",
+    "getStarted": "Comenzar",
+    "alreadyAccount": "Ya tengo una cuenta"
+  },
+
+  "ListPage": {
+    "title": "Sus Listas",
+    "addList": "+ Nueva Lista",
+    "listNameDefault": "Despensas",
+    "listName": "Lista ",
+    "addItem": "+ Agregar artículo",
+    "groceryMenuPriority": "Prioridad",
+    "groceryMenuPriorityHigh": "Alta",
+    "groceryMenuPriorityMedium": "Media",
+    "groceryMenuPriorityLow": "Baja",
+    "groceryMenuRemove": "Eliminar",
+    "groceryMenuCategory": "Categoría",
+    "groceryMenuItem": "Artículo",
+    "groceryMenuQuantity": "Cantidad",
+    "groceryMenuActions": "Acciónes",
+    "itemHeader": "No hay artículos en esta lista",
+    "itemDescription": "haga clic en \"agregar artículo\" para empezar",
+    "reminderSettings": "Configuraciones de Recuerdos",
+    "notificationRadius": "Radio de Notificación (metros)",
+    "notifRadiusUnit": "m",
+    "notifPerDay": "Notificaciones por Día",
+    "expireDate": "Fecha de Vencimiento",
+    "addMenuTitle": "Agregar Nuevo Artículo",
+    "addMenuCategory": "Categoría",
+    "addMenuCategoryDairy": "Lácteos",
+    "addMenuCategoryFruits": "Frutas",
+    "addMenuCategoryVegetables": "Verduras",
+    "addMenuCategoryBread": "Panadería",
+    "addMenuCategoryMeat": "Carnes",
+    "addMenuCategoryFrozen": "Congelados",
+    "addMenuCategoryCanned": "Productos enlatados",
+    "addMenuCategoryDry": "Productos secos",
+    "addMenuCategoryOther": "Otros",
+    "addMenuItem": "Nombre del artículo",
+    "addMenuItemDesc": "Ingresa el nombre del artículo (por ejemplo, Leche)",
+    "addMenuQuantity": "Cantidad",
+    "addMenuQuantityDesc": "Ingresa la cantidad (por ejemplo, 2 libras, 1 docena)",
+    "addMenuPriority": "Prioridad",
+    "addMenuPriorityDesc": "Se utiliza para determinar la urgencia y frecuencia de la notificación",
+    "addMenuPriorityHigh": "Alta prioridad",
+    "addMenuPriorityMedium": "Prioridad media",
+    "addMenuPriorityLow": "Baja prioridad",
+    "addMenuCancel": "Cancelar",
+    "addMenuAddButton": "Agregar artículo",
+    "saveNextButton": "Guardar y Continuar"
+  },  
+
+  "DashboardPage": {
+    "title": "Panel de Control",
+    "user": "Usuario de GroceryGenie",
+    "completedLists": "Listas Completadas",
+    "notifPerDay": "Notificaciones por Día",
+    "sharedLists": "Listas Compartidas",
+    "totalLists": "Mis Listas Totales",
+    "myLists": "Mis listas",
+    "myListsDesc": "Consulta y administra sus listas guardadas.",
+    "deleteButton": "Eliminar",
+    "saveButton": "Guardar",
+    "listAnalytics": "Análisis de Listas",
+    "listAnalyticsDesc": "Sigue sus listas completadas e historial de actividad a continuación.",
+    "analyticsDate": "Fecha",
+    "analyticsAction": "Acción",
+    "analyticsDetails": "Detalles",
+    "smartListAssistant": "Asistente de Lista Inteligente",
+    "smartListAssistantDesc": "Usa IA para generar su lista rápidamente.",
+    "genFromPhoto": "Generar Desde Foto",
+    "genFromPhotoDesc": "Usa una foto de su refrigerador o recibo para generar una lista.",
+    "getSmartSuggestions": "Obtener Sugerencias Inteligentes",
+    "getSmartSuggestionsDesc": "Artículos sugeridos por IA según su uso, hábitos y ubicación.",
+    "savedAddress": "Dirección Guardada",
+    "defaultAddress1": "123 Main St",
+    "defaultAddress2": "San Francisco, CA 94105",
+    "share": "Compartir",
+    "shareDetails": "Ingresa el correo electrónico o número de teléfono de la persona",
+    "cancelButton": "Cancelar",
+    "shareButton": "Compartir",
+    "exportList": "Exportar Lista",
+    "printButton": "Imprimir",
+    "exportAsPDFButton": "Exportar como PDF",
+    "exportAsCSVButton": "Exportar como CSV",
+    "selectPhotoSource": "Seleccionar fuente de foto",
+    "useCameraButton": "Usa su Cámara",
+    "chooseFromLibraryButton": "Elegir de la Galería"
+  },  
+
+  "AddressPage": {
+    "title": "Direcciones",
+    "defaultAddressName": "Casa",
+    "defaultAddressType": "Casa",
+    "validStreetError": "Por favor, ingresa un nombre de calle válido. Ejemplo: Calle Principal 123",
+    "validCityError": "Por favor, ingresa una ciudad válida. Ejemplo: Ciudad de México",
+    "validStateError": "Por favor, ingresa un estado válido. Ejemplo: CDMX o Ciudad de México",
+    "validZipError": "Por favor, ingresa un código postal válido. Ejemplo: 94105",
+    "deleteConfirmation": "¿Estás seguro de que quieres eliminar esta dirección?",
+    "addAddress": "+ Agregar dirección",
+    "defaultAttribute": "Predeterminado",
+    "setDefaultButton": "Establecer como predeterminada",
+    "editButton": "Editar",
+    "deleteButton": "Eliminar",
+    "incentiveHeader": "¿Quieres guardar todas tus listas?",
+    "incentive1": "✔️ Comparte tus listas",
+    "incentive2": "✔️ Compara tiendas",
+    "incentive3": "✔️ Usa recordatorios basados en ubicación",
+    "incentive4": "✔️ Usa generación de IA para crear listas por ti",
+    "incentiveFooter": "¡Aprovecha estas excelentes características registrándote abajo!",
+    "incentiveButton1": "Guardar",
+    "incentiveButton2": "Registrarse",
+    "editAddressMenuHeader": "Editar dirección",
+    "addAddressMenuHeader": "Agregar dirección",
+    "addressMenuName": "Nombre de la dirección",
+    "addressMenuStreet": "Dirección",
+    "addressMenuCity": "Ciudad",
+    "addressMenuState": "Estado",
+    "addressMenuZip": "Código postal",
+    "addressMenuHome": "Casa",
+    "addressMenuWork": "Trabajo",
+    "addressMenuOther": "Otro",
+    "addressMenuUpdate": "Actualizar dirección",
+    "addressMenuSave": "Guardar dirección",
+    "cancelButton": "Cancelar"
+  }, 
+
+  "FeaturesPage": {
+    "title": "¿Por qué GroceryGenie?",
+    "description": "Hacer que sus viajes al supermercado sean más inteligentes, rápidos y sin estrés 🛍️",
+    "locationReminder": "Recordatorios basados en la ubicación",
+    "locationReminderDescription": "No lo olvides nunca más: recibe una notificación cuando estés cerca de una tienda que venda artículos de su lista.",
+    "smartList": "Generador de listas inteligentes",
+    "smartListDescription": "Sugerencias impulsadas por IA basadas en su historial, hábitos e incluso recetas que explora.",
+    "sharedList": "Listas Compartidas",
+    "sharedListDescription": "Coordine con compañeros de cuarto, familiares o amigos con listas de compras compartidas acsualizadas en vivo.",
+    "storeCompare": "Comparaciones de tiendas",
+    "storeCompareDescription": "Compara precios en tiendas cercanas para encontrar las mejores ofertas en los artículos de su lista de compras.",
+    "smartNotif": "Notificaciones inteligentes",
+    "smartNotifDescription": "Reciba recordatorios oporsunos que se adapten a su horario y patrones de ubicación.",
+    "eventPlanning": "Planificación basada en eventos",
+    "eventPlanningDescription": "Crea listas para ocasiones especiales con recordatorios automáticos a medida que se acerca la fecha.",
+    "ready": "¿Listo para probarlo?",
+    "createAccount": "abrir una cuenta",
+    "backHome": "Volver a Inicio"
+  },  
+
+  "ContactPage": {
+    "title": "Póngase en contacto con Grocery Genie",
+    "description": "¿Tiene alguna pregunta o comentario? ¡Comunícate con nosotros!",
+    "email": "Su correo electrónico",
+    "message": "Su mensaje",
+    "messageSent": "¡Mensaje enviado! Nos pondremos en contacto con usted en breve.",
+    "send": "Enviar"
+  },  
+
+  "AboutUsPage": {
+    "Christian": "Christian supervisa el control de versiones, mantiene el repositorio y garantiza una colaboración fluida en el código.",
+    "Rathang": "Rathang se asegura de que el equipo se mantenga al día, gestiona los objetivos del proyecto y facilita la comunicación entre los miembros.",
+    "Mazen": "Mazen es responsable de diseñar e implementar la interfaz de usuario, lo que garantiza una experiencia de usuario perfecta.",
+    "Barry": "Barry se encarga de la lógica del lado del servidor, la gestión de bases de datos y garantiza una funcionalidad de backend fluida.",
+    "Juwan": "Juwan administra la base de datos, optimiza las consultas y garantiza la integridad y seguridad de los datos.",
+    "Alex": "Alexander documenta el progreso del proyecto, redacta informes técnicos y garantiza una comunicación clara de los conceptos técnicos.",
+    "Meet": "Meet diseña la arquitecsura del sistema, lo que garantiza la escalabilidad, el rendimiento y la seguridad de la aplicación.",
+    "frontendLead": "Líder de Frontend",
+    "backendLead": "Líder de Backend",
+    "teamLead": "Líder de Equipo",
+    "technicalWriter": "Escritor Técnico",
+    "databaseAdmin": "Administrador de Bases de Datos",
+    "softwareArchitect": "Arquitecto de Software",
+    "githubMaster": "Maestro de Github"
+  },  
+
+  "SignInPage": {
+    "title": "GroceryGenie 🛒",
+    "description": "Inicia sesión en su cuenta",
+    "email": "Su correo electrónico",
+    "password": "Su contraseña",
+    "signInButton": "Iniciar sesión",
+    "signingIn": "Iniciando sesión...",
+    "noAccount": "¿No tienes una cuenta?",
+    "prompt": "Regístrate aquí"
+  },  
+
+  "SignUpPage": {
+    "title": "GroceryGenie 🛒",
+    "description": "Crea su cuenta",
+    "firstName": "Nombre",
+    "lastName": "Apellido",
+    "email": "Su correo electrónico",
+    "password": "Su contraseña",
+    "confirmPassword": "Confirma la contraseña",
+    "passwordCondition1": "La contraseña debe tener al menos 8 caracteres con al menos una mayúscula, una minúscula y un carácter especial",
+    "passwordCondition2": "Las contraseñas deben contener al menos una letra minúscula.",
+    "passwordCondition3": "Las contraseñas deben contener al menos una letra mayúscula.",
+    "passwordCondition4": "Las contraseñas deben contener al menos un carácter especial.",
+    "passwordMatch": "Las contraseñas no coinciden",
+    "termsBox": "Al seleccionar esta casilla, usted acepta nuestro ",
+    "terms": "términos y condiciones",
+    "registerButton": "Registrar cuenta",
+    "registering": "Registrando...",
+    "registrationSuccess": "¡Registro exitoso! Redirigiendo...",
+    "alreadyAccount": "¿Ya tienes una cuenta?",
+    "prompt": "Iniciar sesión aquí"
+  },  
+
+  "Terms": {
+    "title": "Términos y Condiciones",
+    "lassupdated": "Última Acsualización:",
+    "date": "24/04/2025",
+    "Line1": "¡Bienvenido a ",
+    "Bold1": "GroceryGenie",
+    "Line2": "! Al acceder o utilizar cualquier parte de nuestro sitio web, aplicación móvil o servicios relacionados (colectivamente, el \"Servicio\"), usted acepta estar obligado por estos Términos y Condiciones (\"Términos\"). Por favor, léalos cuidadosamente. Si no está de acuerdo con alguna parte de estos Términos, no debe usar GroceryGenie.",
+    "closeButton": "Cerrar"
+  },  
+
+  "Section1": {
+    "title": "1. Aceptación de los términos",
+    "Part1": "Al crear una cuenta o usar GroceryGenie, confirma que es al menos",
+    "BoldAge": " 18 años de edad",
+    "Part2": " o han recibido el permiso de un padre o sutor legal. Usted acepta compartir su ubicación y utilizar el Servicio solo para fines legales y de acuerdo con estos Términos. Cualquier violación puede resultar en la suspensión o terminación de su cuenta."
+  },  
+
+  "Section2": {
+    "title": "2. Descripción de los servicios",
+    "Intro": "GroceryGenie ofrece a los usuarios una variedad de funciones diseñadas para mejorar la experiencia de compra de comestibles, que incluyen, entre otras:",
+    
+    "Bold1": "Recordatorios basados en la ubicación",
+    "Text1": " que te alertan sobre sus artículos de comestibles cuando estás cerca de las tiendas participantes.",
+    
+    "Bold2": "Análisis y optimización impulsados por IA",
+    "Text2": " de listas de compras, incluidas sugerencias inteligentes y categorización de artículos.",
+    
+    "Bold3": "Funcionalidad de uso compartido de listas",
+    "Text3": " con familiares, amigos o miembros del hogar.",
+    
+    "Text4": "Otras características y herramientas que se enumeran en nuestro sitio web oficial."
+  },  
+
+  "Section3": {
+    "title": "3. Responsabilidades del usuario",
+    "Text1": "Usted se compromete a proporcionar ",
+    "Bold1": "información veraz y precisa",
+    "Text2": " al registrarse y utilizar el Servicio.",  
+    "Text3": "Usted es el único responsable de mantener el ",
+    "Bold2": "Confidencialidad de sus credenciales de inicio de sesión",
+    "Text4": " y todas las actividades asociadas con su cuenta.",  
+    "Text5": "Usted se compromete a ",
+    "Bold3": "no hacer un uso indebido o abusivo de la plataforma",
+    "Text6": " de ninguna forma, incluidos, entre otros, el spam, el acoso o las actividades fraudulentas.",
+    
+    "Text7": "Los datos de ubicación se recopilan ",
+    "Bold4": "estrictamente para la funcionalidad de recordatorio",
+    "Text8": ". Puede desactivar esta función en la configuración de su aplicación en cualquier momento."
+  },  
+
+  "Section4": {
+    "title": "4. Privacidad y uso de datos",
+    "Intro": "Nos tomamos muy en serio su privacidad. Revise nuestra ",
+    "Bold1": "Política de privacidad",
+    "Post": " para comprender cómo recopilamos, usamos y protegemos su información. Esto incluye, pero no se limita a:",
+    
+    "Bold2": "Datos de ubicación",
+    "Text1": " utilizados para enviar recordatorios basados en la proximidad de la tienda.",
+    
+    "Bold3": "Los datos de la lista de la compra",
+    "Text2": " used to provide AI-powered suggestions and sharing capabilities.",
+    
+    "Bold4": "Personal account details",
+    "Text3": " se utilizan para proporcionar sugerencias impulsadas por IA y capacidades de intercambio.",  
+    "Text4": "Al utilizar el Servicio, usted acepta las prácticas de datos descritas en nuestra Política de Privacidad."
+  },  
+
+  "Section5": {
+    "title": "5. Sugerencias generadas por IA y uso compartido de listas",
+    
+    "Text1": "Las recomendaciones impulsadas por IA se proporcionan solo por ",
+    "Bold1": "conveniencia",
+    "Text2": " y no se garantiza que sean precisas, acsualizadas o completas.",
+    
+    "Text3": "Las listas compartidas son creadas por los usuarios. GroceryGenie ",
+    "Bold2": "no es responsable de ningún contenido de terceros",
+    "Text4": " que reciba o vea a través de listas compartidas.",
+    
+    "Text5": "Usted conserva la propiedad de sus listas de compras, pero otorga a GroceryGenie una",
+    "Bold3": "licencia no exclusiva y libre de regalías",
+    "Text6": " para almacenarlas, procesarlas y mostrarlas dentro de la aplicación."
+  },  
+
+  "Section6": {
+    "title": "6. Conductas prohibidas",
+    "Intro": "Usted se compromete a no hacer lo siguiente:",  
+    "Text1": "Utilice GroceryGenie para fines ",
+    "Bold1": "ilegales, poco éticos o no autorizados",
+    "Text2": ".",  
+    "Text3": "Enviar o compartir contenido que sea ",
+    "Bold2": "dañino, engañoso, abusivo u ofensivo",
+    "Text4": ".",
+    
+    "Text5": "Intentar realizar ",
+    "Bold3": "ingeniería inversa, interferir o explotar vulnerabilidades",
+    "Text6": " dentro del Servicio."
+  },  
+
+  "Section7": {
+    "title": "7. Modificaciones y Terminación",  
+    "Text1": "Nos reservamos el derecho de ",
+    "Bold1": "acsualizar o modificar estos Términos",
+    "Text2": "en cualquier momento. El uso continuo del Servicio después de que se realizan cambios constisuye su aceptación de los nuevos Términos.",
+    
+    "Text3": "Podemos, a nuestra entera discreción, ",
+    "Bold2": "suspender o rescindir su cuenta",
+    "Text4": " por cualquier violación de estos Términos o mal uso del Servicio."
+  },  
+
+  "Section8": {
+    "title": "8. Desreclamaciones y limitación de responsabilidad",
+    "Intro": "El GroceryGenie se proporciona en base a ",
+    "Bold": "\"como está\" y \"como está disponible\"",
+    "Post": " Mientras nos esforzamos por ofrecer una experiencia útil y fiable, no garantizamos:",
+    
+    "Text1": "Las sugerencias generadas por AI siempre serán correctas o pertinentes.",
+    
+    "Text2": "Ese recordatorio siempre desencadenará con precisión debido a factores como ",
+    "Bold2": "limitaciones de dispositivos o errores de GPS.",
+    
+    "Text3": "Que los inventarios de almacenamiento o disponibilidad de artículos coincidan con las sugerencias de IA o la entrada de usuario.",
+    
+    "Footer": "En la medida máxima permitida por la ley, GroceryGenie no será considerado responsable de los daños directos, indirectos, incidentales o consecuentes derivados de su uso del Servicio."
+  },  
+
+  "Section9": {
+    "title": "9. Derecho de Gobierno",
+    "Text": "Estos Términos serán gobernados y interpretados de conformidad con las leyes de ",
+    "Bold": "California",
+    "Post": ". Cualquier controversia que surja de los Términos o de la utilización del Servicio se resolverá exclusivamente en los tribunales o mediante arbitraje sisuado en ",
+    "Bold2": "San Francisco, California"
+  },
+
+  "Section10": {
+    "title": "10. Contáctenos",
+    "Text": "Si tiene alguna pregunta o preocupación sobre estos Términos o el Servicio de GroceryGenie, por favor póngase en contacto con nosotros:",
+    "EmailLabel": "Correo electrónico:",
+    "Email": "support@grocerygenie.com"
+  }
+}

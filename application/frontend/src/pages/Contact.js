@@ -1,7 +1,9 @@
 import React, { useState } from "react";
+import { useTranslation } from 'react-i18next';
 
 const ContactPage = () => {
     const [showToast, setShowToast] = useState(false);
+    const {t} = useTranslation();
 
     const handleSubmit = (e) => {
       e.preventDefault();
@@ -36,7 +38,7 @@ const ContactPage = () => {
         fontWeight: 500,
         zIndex: 1000
     }}>
-        Message sent! We'll get back to you shortly.
+        {t('ContactPage.messageSent')}
     </div>
     )}
       <div style={{
@@ -53,14 +55,14 @@ const ContactPage = () => {
           fontSize: "2rem",
           marginBottom: "1.2rem",
           color: "#3b3b3b"
-        }}>Contact Grocery Genie</h1>
+        }}>{t('ContactPage.title')}</h1>
         <p style={{ color: "#6d6d6d", marginBottom: "2rem" }}>
-          Have a question or feedback? Reach out to us!
+          {t('ContactPage.description')}
         </p>
         <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
           <input
             type="email"
-            placeholder="Your email"
+            placeholder={t('ContactPage.email')}
             required
             style={{
               padding: "0.75rem 1rem",
@@ -70,7 +72,7 @@ const ContactPage = () => {
             }}
           />
           <textarea
-            placeholder="Your message"
+            placeholder={t('ContactPage.message')}
             rows={4}
             required
             style={{
@@ -95,7 +97,7 @@ const ContactPage = () => {
               transition: "background 0.2s"
             }}
           >
-            Send
+            {t('ContactPage.send')}
           </button>
         </form>
       </div>

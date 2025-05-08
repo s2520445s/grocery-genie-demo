@@ -23,6 +23,7 @@ def calculate_internal_rating(rating, distance, max_distance):
     score = (0.7 * normalized_rating) + (0.3 * (1 - normalized_distance))
     return round(score, 4)
 
+
 @router.post("/api/PostUserStores")
 async def post_user_stores(user_id: int, address_id: int, db: Session = Depends(get_db)):
     
@@ -109,4 +110,7 @@ async def post_user_stores(user_id: int, address_id: int, db: Session = Depends(
         inserted_stores += 1
     
     db.commit()
-    return {"message": f"Successfully added {inserted_stores} stores"}
+    store_names = [b["name"] for b in businesses]
+    return {
+        "message": f"Successfully added {inserted_stores} stores",
+        "stores": store_names}

@@ -3,6 +3,7 @@ from typing import List, Optional
 from pydantic import BaseModel
 from typing import List, Optional, Union
 from datetime import datetime, date
+from enum import Enum
 
 # User-related schemas
 class UserCreate(BaseModel):
@@ -75,11 +76,16 @@ class ListCreate(BaseModel):
     expiry_date: Optional[datetime] = None
     items: List[ListItemCreate]
 
+class PriorityEnum(str, Enum):
+    low = 'low'
+    medium = 'medium'
+    high = 'high'
+
 class ListItemResponse(BaseModel):
     item_id: int
     item_name: str
     quantity: int
-    priority: str
+    priority: PriorityEnum
     category: Optional[str] = None
 
     class Config:
@@ -100,6 +106,14 @@ class ListResponse(BaseModel):
 
     class Config:
         from_attributes = True
+        
+class ListUpdate(BaseModel):
+    list_name: str
+    category: Optional[str] = None
+    notification_radius: Optional[int] = None
+    notifications_per_day: int
+    expiry_date: Optional[datetime] = None
+    items: List[ListItemCreate]
 
 # Activity log
 class ActivityLogCreate(BaseModel):

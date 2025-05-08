@@ -32,6 +32,8 @@ Thumbs.db
 
 # Virtual Env 
 **/venv/
+backend/venv/
+
 
 node_modules/
 package-lock.json

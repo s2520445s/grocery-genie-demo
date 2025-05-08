@@ -1,11 +1,10 @@
 from fastapi import APIRouter, HTTPException, Depends
 from sqlalchemy.orm import Session
 from models import List as DBList, ListItem as DBListItem, ActivityLog
-from schemas import List, ListCreate, ListResponse, ListItemResponse, RenameListRequest, ActivityLogCreate
+from schemas import ListCreate, ListResponse, ListItemResponse, RenameListRequest, ActivityLogCreate, ListUpdate
 from database import get_db
 from datetime import date
-from typing import List 
-from datetime import date
+from typing import List as TypingList
 
 router = APIRouter()
 
@@ -77,7 +76,7 @@ def create_list(list_data: ListCreate, db: Session = Depends(get_db)):
     )
 
 #get user lists
-@router.get("/api/lists/user/{user_id}", response_model=list[ListResponse])
+@router.get("/api/lists/user/{user_id}", response_model=TypingList[ListResponse])
 def get_user_lists(user_id: int, db: Session = Depends(get_db)):
     user_lists = db.query(DBList).filter(DBList.user_id == user_id).all()
 
@@ -123,6 +122,36 @@ def delete_list(list_id: int, db: Session = Depends(get_db)):
     log_user_action(db, user_id=user_id, action="Deleted List", details=f"List '{list_name}' was deleted.")
 
     return {"message": f"List '{list_name}' deleted successfully"}
+
+@router.put("/api/lists/{list_id}")
+def update_list(list_id: int, updated_list: ListUpdate, db: Session = Depends(get_db)):
+    db_list = db.query(DBList).filter(DBList.list_id == list_id).first()
+
+    if not db_list:
+        raise HTTPException(status_code=404, detail="List not found")
+
+    db_list.list_name = updated_list.list_name
+    db_list.category = updated_list.category
+    db_list.notification_radius = updated_list.notification_radius
+    db_list.notifications_per_day = updated_list.notifications_per_day
+    db_list.expiry_date = updated_list.expiry_date
+
+    # Delete existing items
+    db.query(DBListItem).filter(DBListItem.list_id == list_id).delete()
+
+    # Add new items
+    for item in updated_list.items:
+        db_item = DBListItem(
+            item_name=item.item_name,
+            quantity=int(item.quantity),
+            priority=item.priority,
+            category=item.category,
+            list_id=list_id
+        )
+        db.add(db_item)
+
+    db.commit()
+    return {"message": "List updated successfully"}
 
 #count completed lists
 @router.get("/lists/completed/count/{user_id}", response_model=int)
