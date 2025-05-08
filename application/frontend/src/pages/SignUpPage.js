@@ -60,7 +60,7 @@ export default function SignUpPage() {
 
         try {
             // 1. Register the user
-            const response = await fetch("http://127.0.0.1:8000/api/signup", {
+            const response = await fetch("http://54.176.186.232:8000/api/signup", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ firstName, lastName, email, password }),
@@ -83,7 +83,7 @@ export default function SignUpPage() {
             const guestAddresses = JSON.parse(localStorage.getItem("guestAddresses") || "[]");
             for (const addr of guestAddresses) {
                 try {
-                    const addressResponse = await fetch("http://127.0.0.1:8000/api/address", {
+                    const addressResponse = await fetch("http://54.176.186.232:8000/api/address", {
                         method: "POST",
                         headers: {
                             "Content-Type": "application/json",
@@ -110,7 +110,7 @@ export default function SignUpPage() {
                     const storesMap = JSON.parse(localStorage.getItem("guestStoresMap") || "{}");
                     if (storesMap[addr.zip]) {
                         try {
-                            await fetch(`http://127.0.0.1:8000/api/PostUserStores?user_id=${userId}&address_id=${addressId}`, {
+                            await fetch(`http://54.176.186.232:8000/api/PostUserStores?user_id=${userId}&address_id=${addressId}`, {
                                 method: "POST",
                                 headers: {
                                     "Authorization": `Bearer ${token}`
