@@ -54,7 +54,7 @@
     "addMenuItem": "Nombre del artículo",
     "addMenuItemDesc": "Ingresa el nombre del artículo (por ejemplo, Leche)",
     "addMenuQuantity": "Cantidad",
-    "addMenuQuantityDesc": "Ingresa la cantidad (por ejemplo, 2 libras, 1 docena)",
+    "addMenuQuantityDesc": "Ingresa la cantidad (por ejemplo, 2 kg, 1 docena)",
     "addMenuPriority": "Prioridad",
     "addMenuPriorityDesc": "Se utiliza para determinar la urgencia y frecuencia de la notificación",
     "addMenuPriorityHigh": "Alta prioridad",
@@ -62,7 +62,12 @@
     "addMenuPriorityLow": "Baja prioridad",
     "addMenuCancel": "Cancelar",
     "addMenuAddButton": "Agregar artículo",
-    "saveNextButton": "Guardar y Continuar"
+    "saveNextButton": "Guardar y Continuar",
+    "selectAddress": "Seleccionar dirección",
+    "selectAnAddress": "Selecciona una dirección",
+    "selectStore": "Seleccionar tienda",
+    "selectAStore": "Selecciona una tienda",
+    "rating": "Calificación: "
   },  
 
   "DashboardPage": {

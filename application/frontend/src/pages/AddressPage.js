@@ -2,6 +2,7 @@ import axios from "axios";
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import AddressMap from "../assets/AddressMap.PNG";
+import { useTranslation } from 'react-i18next';
 
 const validStates = {
     "AL": "Alabama", "AK": "Alaska", "AZ": "Arizona", "AR": "Arkansas", "CA": "California",
@@ -19,6 +20,7 @@ const validStates = {
 export default function AddressesPage() {
 
     const [errors, setErrors] = useState({});
+    const {t} = useTranslation();
     const buttonValue = "Sign Up";
     const token = localStorage.getItem("jwtToken");
     const [isLoggedIn, setIsLoggedIn] = useState(false);
@@ -56,19 +58,19 @@ export default function AddressesPage() {
         city: "",
         state: "",
         zip: "",
-        type: "home",
+        type: t('AddressPage.defaultAddressType'),
         user_id: parseInt(localStorage.getItem("userId")),
     });
 
     const [addresses, setAddresses] = useState([
         {
             id: 1,
-            name: "Home",
+            name: t('AddressPage.defaultAddressName'),
             address: "123 Main St",
             city: "San Francisco",
             state: "CA",
             zip: "94105",
-            type: "home",
+            type: t('AddressPage.defaultAddressType'),
             isDefault: true,
         },
     ]);
@@ -79,19 +81,19 @@ export default function AddressesPage() {
         const stateInputUpper = stateInput.toUpperCase();
 
         if (!/^\d+\s[A-Za-z\s.'-]+$/.test(newAddress.address) || newAddress.address.split(" ").length < 3) {
-            errs.street = "Please enter a valid Street Name. Example: 123 Main St";
+            errs.street = t('AddressPage.validStreetError');
         }
 
         if (!/^[A-Za-z\s]+$/.test(newAddress.city)) {
-            errs.city = "Please enter a valid City. Example: San Francisco";
+            errs.city = t('AddressPage.validCityError');
         }
 
         if (!(validStates[stateInputUpper] || Object.values(validStates).some(name => name.toLowerCase() === stateInput.toLowerCase()))) {
-            errs.state = "Please enter a valid U.S. State. Example: CA or California";
+            errs.state = t('AddressPage.validStateError');
         }
 
         if (!/^\d{5}$/.test(newAddress.zip)) {
-            errs.zip = "Please enter a valid Zip Code. Example: 94105";
+            errs.zip = t('AddressPage.validZipError');
         }
 
         setErrors(errs);
@@ -225,7 +227,7 @@ export default function AddressesPage() {
                 city: "",
                 state: "",
                 zip: "",
-                type: "home",
+                type: t('AddressPage.defaultAddressType'),
                 user_id: parseInt(localStorage.getItem("userId")),
             });
 
@@ -244,7 +246,7 @@ export default function AddressesPage() {
     };
 
     const handleDeleteAddress = (id) => {
-        if (!window.confirm("Are you sure you want to delete this address?")) return;
+        if (!window.confirm(t('AddressPage.deleteConfirmation'))) return;
 
         const addressToDelete = addresses.find(a => a.id === id);
         const updated = addresses.filter((a) => a.id !== id);
@@ -277,7 +279,7 @@ export default function AddressesPage() {
 
     return (
         <div className="container py-4">
-            <h2>Addresses</h2>
+            <h2>{t('AddressPage.title')}</h2>
 
             <div className="row mb-4">
                 <div className="col-12 text-center">
@@ -298,13 +300,13 @@ export default function AddressesPage() {
                                 city: "",
                                 state: "",
                                 zip: "",
-                                type: "home",
+                                type: t('AddressPage.defaultAddressType'),
                                 user_id: null,
                             });
                             setErrors({});
                         }}
                     >
-                        + Add Address
+                        {t('AddressPage.addAddress')}
                     </button>
 
                 </div>
@@ -319,7 +321,7 @@ export default function AddressesPage() {
                                     <div className="card-body shadow-sm">
                                         <h5 className="card-title">
                                             {address.name}{" "}
-                                            {address.isDefault && (<span className="badge bg-success ms-2">Default</span>)}
+                                            {address.isDefault && (<span className="badge bg-success ms-2">{t('AddressPage.defaultAttribute')}</span>)}
                                         </h5>
                                         <p className="card-text">
                                             {address.address}
@@ -328,10 +330,10 @@ export default function AddressesPage() {
                                         </p>
                                         <div className="d-flex justify-content-between mt-3">
                                             <div className="btn-group">
-                                                <button className="btn btn-outline-success btn-sm" onClick={() => handleSetDefault(address.id)}>Set as Default</button>
-                                                <button className="btn btn-outline-secondary btn-sm" onClick={() => handleEditAddress(address)}>Edit</button>
+                                                <button className="btn btn-outline-success btn-sm" onClick={() => handleSetDefault(address.id)}>{t('AddressPage.setDefaultButton')}</button>
+                                                <button className="btn btn-outline-secondary btn-sm" onClick={() => handleEditAddress(address)}>{t('AddressPage.editButton')}</button>
                                             </div>
-                                            <button className="btn btn-outline-danger btn-sm" onClick={() => handleDeleteAddress(address.id)}>Delete</button>
+                                            <button className="btn btn-outline-danger btn-sm" onClick={() => handleDeleteAddress(address.id)}>{t('AddressPage.deleteButton')}</button>
                                         </div>
                                     </div>
                                 </div>
@@ -342,14 +344,14 @@ export default function AddressesPage() {
 
                 <div className="col-md-4">
                     <div className="card shadow-sm p-4 mb-3" style={{ padding: "0.5rem" }}>
-                        <h3 className="mb-4" style={{fontSize: "1.2rem", lineHeight: "1rem"}}>Want to save all your lists?</h3>
+                        <h3 className="mb-4" style={{fontSize: "1.2rem", lineHeight: "1rem"}}>{t('AddressPage.incentiveHeader')}</h3>
                         <ul className="list-unstyled" style={{fontSize: "1.0rem", lineHeight: "1rem"}}>
-                            <li className="mb-2">✔️ Share your Lists</li>
-                            <li className="mb-2">✔️ Compare Stores</li>
-                            <li className="mb-2">✔️ Use Location-Based Reminders</li>
-                            <li className="mb-2">✔️ Use AI Generation to Create Lists for you</li>
+                            <li className="mb-2">{t('AddressPage.incentive1')}</li>
+                            <li className="mb-2">{t('AddressPage.incentive2')}</li>
+                            <li className="mb-2">{t('AddressPage.incentive3')}</li>
+                            <li className="mb-2">{t('AddressPage.incentive4')}</li>
                         </ul>
-                        <p className="fw-semibold mt-3" style={{fontSize: "1.0rem"}}>Take Advantage of these Great Features by Signing Up Below!</p>
+                        <p className="fw-semibold mt-3" style={{fontSize: "1.0rem"}}>{t('AddressPage.incentiveFooter')}</p>
                     </div>
                     <button className="btn btn-success w-100" onClick={handleNextOrSave}>{buttonValue}</button>
                 </div>
@@ -368,7 +370,7 @@ export default function AddressesPage() {
                                         city: "",
                                         state: "",
                                         zip: "",
-                                        type: "home",
+                                        type: t('AddressPage.defaultAddressType'),
                                     });
                                     setErrors({});
                                 }}></button>
@@ -376,33 +378,33 @@ export default function AddressesPage() {
                             <div className="modal-body">
                                 <input
                                     className="form-control mb-2"
-                                    placeholder="Address Name"
+                                    placeholder={t('AddressPage.addressMenuName')}
                                     value={newAddress.name}
                                     onChange={(e) => setNewAddress({...newAddress, name: e.target.value})}/>
                                 <input
                                     className="form-control mb-2"
-                                    placeholder="Street Address"
+                                    placeholder={t('AddressPage.addressMenuStreet')}
                                     required
                                     value={newAddress.address}
                                     onChange={(e) => setNewAddress({...newAddress, address: e.target.value})}/>
                                 {errors.street && <div className="text-danger small">{errors.street}</div>}
                                 <input
                                     className="form-control mb-2"
-                                    placeholder="City"
+                                    placeholder={t('AddressPage.addressMenuCity')}
                                     required
                                     value={newAddress.city}
                                     onChange={(e) => setNewAddress({...newAddress, city: e.target.value})}/>
                                 {errors.city && <div className="text-danger small">{errors.city}</div>}
                                 <input
                                     className="form-control mb-2"
-                                    placeholder="State"
+                                    placeholder={t('AddressPage.addressMenuState')}
                                     required
                                     value={newAddress.state}
                                     onChange={(e) => setNewAddress({...newAddress, state: e.target.value})}/>
                                 {errors.state && <div className="text-danger small">{errors.state}</div>}
                                 <input
                                     className="form-control mb-2"
-                                    placeholder="Zip"
+                                    placeholder={t('AddressPage.addressMenuZip')}
                                     required
                                     value={newAddress.zip}
                                     onChange={(e) => setNewAddress({...newAddress, zip: e.target.value})}/>
@@ -411,9 +413,9 @@ export default function AddressesPage() {
                                     className="form-select"
                                     value={newAddress.type}
                                     onChange={(e) => setNewAddress({...newAddress, type: e.target.value})}>
-                                    <option value="home">Home</option>
-                                    <option value="work">Work</option>
-                                    <option value="other">Other</option>
+                                    <option value="home">{t('AddressPage.addressMenuHome')}</option>
+                                    <option value="work">{t('AddressPage.addressMenuWork')}</option>
+                                    <option value="other">{t('AddressPage.addressMenuOther')}</option>
                                 </select>
                             </div>
                             <div className="modal-footer">
@@ -424,11 +426,11 @@ export default function AddressesPage() {
                                         city: "",
                                         state: "",
                                         zip: "",
-                                        type: "home",
+                                        type: t('AddressPage.defaultAddressType'),
                                     });
                                     setErrors({});
-                                }}>Cancel</button>
-                                <button type="submit" className="btn btn-success">{editingAddressId ? "Update Address" : "Save Address"}</button>
+                                }}>{t('AddressPage.cancelButton')}</button>
+                                <button type="submit" className="btn btn-success">{editingAddressId ? t('AddressPage.addressMenuUpdate') : t('AddressPage.addressMenuSave')}</button>
                             </div>
                         </form>
                     </div>
