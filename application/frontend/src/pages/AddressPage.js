@@ -20,27 +20,41 @@ const validStates = {
 export default function AddressesPage() {
   
   const [errors, setErrors] = useState({});
+
   const {t} = useTranslation();
   const [buttonValue,setButtonValue] = useState("Sign Up");
   const token = localStorage.getItem("jwtToken");
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  
   useEffect(() => {
+
+    const userId = localStorage.getItem('userId');
+    setIsLoggedIn(!!userId);
+  
+    const guestData = localStorage.getItem("guestAddresses");
+    if (!userId && guestData) {
+      const parsed = JSON.parse(guestData);
+      setAddresses(parsed);
+
     console.log("✅ AddressesPage mounted");
     const token = localStorage.getItem('jwtToken');
     if (token) {
       setButtonValue(t('AddressPage.incentiveButton1'));
     } else {
       setButtonValue(t('AddressPage.incentiveButton2'));
-    }
-}, []);
-  
 
+    }
+  }, []);
+  
+  
   const handleNextOrSave = () => {
-    if (!token) {
-      navigate('/signup');
+    //console.log("this is the token " + token)
+    if (isLoggedIn) {
+      navigate('/dashboard');
     }
     else
     {
-      navigate('/dashboard');
+      navigate('/list');
     }
   }
   
@@ -99,7 +113,6 @@ export default function AddressesPage() {
   const handleAddAddress = async (e) => {
     e.preventDefault();
     if (!validateInputs()) return;
-
   
     const payload = {
       street: newAddress.address.trim(),
@@ -107,35 +120,94 @@ export default function AddressesPage() {
       state: newAddress.state.trim(),
       zip_code: newAddress.zip.trim(),
       user_id: newAddress.user_id
-
     };
-    
+  
+    const fetchNearbyStores = async (zipCode) => {
+      try {
+        const geoRes = await axios.get("http://127.0.0.1:8000/api/geocodeNotLoggedIn", {
+          params: { zip_code: zipCode }
+        });
+
+        const { latitude, longitude } = geoRes.data;
+        const storeRes = await axios.get("http://127.0.0.1:8000/api/storeSearchNotLoggedIn", {
+          params: { latitude, longitude }
+        });
+
+        const stores = storeRes.data.stores;
+        // Store the stores with the zip code as the key
+        const existingStores = JSON.parse(localStorage.getItem("guestStoresMap") || "{}");
+        existingStores[zipCode] = stores;
+        localStorage.setItem("guestStoresMap", JSON.stringify(existingStores));
+        console.log("Fetched and saved guest stores for zip:", zipCode, stores);
+      } catch (err) {
+        console.error("Failed to fetch nearby stores:", err);
+      }
+    };
+  
+    if (!isLoggedIn) {
+      const existing = JSON.parse(localStorage.getItem("guestAddresses") || "[]");
+
+      let updatedList;
+      if (editingAddressId !== null) {
+        updatedList = existing.map((addr) =>
+          addr.id === editingAddressId ? { ...newAddress, id: editingAddressId } : addr
+        );
+      } else {
+
+        const isDuplicate = existing.some(addr =>
+          addr.address === newAddress.address &&
+          addr.city === newAddress.city &&
+          addr.state === newAddress.state &&
+          addr.zip === newAddress.zip
+        );
+        if (!isDuplicate) {
+          const maxId = Math.max(0, ...existing.map(a => a.id || 0));
+          const newEntry = {
+            ...newAddress,
+            id: maxId + 1,
+            isDefault: existing.length === 0,
+          };
+          updatedList = [...existing.map(a => ({ ...a, isDefault: false })), newEntry];
+        } else {
+          updatedList = existing;
+        }
+      }
+
+      localStorage.setItem("guestAddresses", JSON.stringify(updatedList));
+      setAddresses(updatedList);
+      alert("Address saved locally!");
+      await fetchNearbyStores(newAddress.zip);
+
+      setIsAddModalOpen(false);
+      setEditingAddressId(null);
+      return;
+    }
+
+
+    // Logged-in user: call backend
     try {
       const res = await axios.post("http://127.0.0.1:8000/api/address", payload, {
         headers: {
           Authorization: `Bearer ${token}`
         }
       });
+  
       alert(res.data.message || "Address saved!");
-      // call post address api
+      await fetchNearbyStores(newAddress.zip);
+  
+      const address_id = res.data.address_id;
+      const user_id = parseInt(localStorage.getItem("userId"));
+  
       try {
-        //const address_id = localStorage.getItem("address_id");
-        const address_id = res.data.address_id
-        const user_id = parseInt(localStorage.getItem("userId"))
         await axios.post("http://127.0.0.1:8000/api/PostUserStores", null, {
-          params: {
-            user_id, address_id
-          },
-          headers: {
-            Authorization: `Bearer ${token}`
-          }
+          params: { user_id, address_id },
+          headers: { Authorization: `Bearer ${token}` }
         });
-        console.log("Posted stores to database")
+        console.log("Posted stores to database");
       } catch (err) {
         console.log("Failed to post stores:", err);
       }
-      console.log("this is the user id " + parseInt(localStorage.getItem("userId")))
-      //console.log("This is the address id" + localStorage.getItem("address_id"))
+  
       if (editingAddressId !== null) {
         setAddresses((prev) =>
           prev.map((addr) =>
@@ -168,6 +240,7 @@ export default function AddressesPage() {
         type: t('AddressPage.defaultAddressType'),
         user_id: parseInt(localStorage.getItem("userId")),
       });
+  
       setIsAddModalOpen(false);
       setErrors({});
     } catch (error) {
@@ -175,14 +248,30 @@ export default function AddressesPage() {
       alert(error?.response?.data?.detail || "Failed to save address.");
     }
   };
+  
+  
 
   const handleSetDefault = (id) => {
     setAddresses((prev) => prev.map((a) => ({...a, isDefault: a.id === id})));
   };
 
   const handleDeleteAddress = (id) => {
-    if (!window.confirm(t('AddressPage.deleteConfirmation'))) return;
-    setAddresses((prev) => prev.filter((a) => a.id !== id));
+    if (!window.confirm("Are you sure you want to delete this address?")) return;
+
+    const addressToDelete = addresses.find(a => a.id === id);
+    const updated = addresses.filter((a) => a.id !== id);
+    setAddresses(updated);
+
+    if (!isLoggedIn) {
+      localStorage.setItem("guestAddresses", JSON.stringify(updated));
+
+      // Remove stores for this address's zip code
+      if (addressToDelete) {
+        const storesMap = JSON.parse(localStorage.getItem("guestStoresMap") || "{}");
+        delete storesMap[addressToDelete.zip];
+        localStorage.setItem("guestStoresMap", JSON.stringify(storesMap));
+      }
+    }
   };
 
   const handleEditAddress = (address) => {
@@ -210,6 +299,26 @@ export default function AddressesPage() {
 
       <div className="row mb-3">
         <div className="col-md-8 offset-md-4 text-end">
+          <button
+            className="btn btn-success"
+            onClick={() => {
+              setIsAddModalOpen(true);
+              setEditingAddressId(null);
+              setNewAddress({
+                name: "",
+                address: "",
+                city: "",
+                state: "",
+                zip: "",
+                type: "home",
+                user_id: null,
+              });
+              setErrors({});
+            }}
+          >
+            + Add Address
+          </button>
+
           <button className="btn btn-success" onClick={() => setIsAddModalOpen(true)}>{t('AddressPage.addAddress')}</button>
         </div>
       </div>
