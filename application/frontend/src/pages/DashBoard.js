@@ -40,11 +40,43 @@ export default function DashboardPage() {
   const [completedCount, setCompletedCount] = useState(0);
 
   // Helper function to show a notification
+  const token = localStorage.getItem("jwtToken")
+  const fetchedStoresRef = useRef(false);
   function showNotification(title, message) {
+    console.log("This is first step");
     if (Notification.permission === "granted") {
+      //console.log("Ok it comes here!");
+      console.log("Sending notification:", title, message);
+      alert(`${title}, ${message}`);
       new Notification(title, { body: message });
     }
-  }  
+  }
+  
+  // Function to fetch nearby stores
+  async function fetchNearbyStores(userId, addressId) {
+    let storeNames = [];
+    axios.get(`http://localhost:8000/user_stores?user_id=${userId}&address_id=${addressId}`, {
+      headers: { Authorization: `Bearer ${token}` }
+    }).then (res => {
+      //console.log(res.data);
+      for(let i = 0; i < res.data.length; i++)
+      {
+        storeNames.push(res.data[i].store_name);
+      }
+      console.log(storeNames);
+
+      if (storeNames && storeNames.length > 0) {
+        for(let i = 0; i < 2; i++)
+        {
+          //console.log("It comes here so that's good");
+          showNotification("GROCERY REMINDER", `${[storeNames[i]]} is nearby`);
+        }
+      }
+
+    }).catch(err => {
+      console.log("Failed to get stores", err);
+    })
+  }
 
   useEffect(() => {
     const token = localStorage.getItem("jwtToken");
@@ -123,6 +155,17 @@ export default function DashboardPage() {
     } else {
       alert("Geolocation is not supported by your browser.");
     }
+    const userId = localStorage.getItem("userId");
+
+    if (savedAddress && userId && !fetchedStoresRef.current) {
+      const hasShown = sessionStorage.getItem("notifiedOnce");
+      if (!hasShown) {
+        fetchedStoresRef.current = true;
+        sessionStorage.setItem("notifiedOnce", "true");
+        fetchNearbyStores(userId, savedAddress.address_id);
+      }
+    }
+  }, [savedAddress]);
   
     //const userId = localStorage.getItem("userId");
     //if (!userId || !("geolocation" in navigator)) return;
@@ -151,7 +194,7 @@ export default function DashboardPage() {
     }, 60000); // every 60 seconds  */
   
  //   return () => clearInterval(interval);
-  }, []);
+  
   
 
 
