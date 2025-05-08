@@ -281,7 +281,7 @@ export default function AddressesPage() {
 
         try {
             if (isLoggedIn) {
-                await axios.delete(`http://127.0.0.1:8000/api/address/${id}`, {
+                await axios.delete(`http://54.176.186.232:8000/api/address/${id}`, {
                     headers: {
                         Authorization: `Bearer ${token}`,
                         'Content-Type': 'application/json'
