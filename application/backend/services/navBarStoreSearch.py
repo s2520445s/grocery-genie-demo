@@ -47,7 +47,7 @@ async def store_search(longitude: float, latitude: float):
         "longitude": longitude,
         "categories": "grocery",
         "sort_by": "distance",
-        "limit": 5
+        "limit": 10
     }
     
     try:
