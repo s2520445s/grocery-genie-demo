@@ -155,8 +155,12 @@ export default function DashboardPage() {
     const userId = localStorage.getItem("userId");
 
     if (savedAddress && userId && !fetchedStoresRef.current) {
-      fetchedStoresRef.current = true;
-      fetchNearbyStores(userId, savedAddress.address_id);
+      const hasShown = sessionStorage.getItem("notifiedOnce");
+      if (!hasShown) {
+        fetchedStoresRef.current = true;
+        sessionStorage.setItem("notifiedOnce", "true");
+        fetchNearbyStores(userId, savedAddress.address_id);
+      }
     }
   }, [savedAddress]);
   
