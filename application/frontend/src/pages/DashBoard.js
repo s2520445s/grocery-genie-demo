@@ -55,7 +55,7 @@ export default function DashboardPage() {
   // Function to fetch nearby stores
   async function fetchNearbyStores(userId, addressId) {
     let storeNames = [];
-    axios.get(`http://54.176.186.232:8000/user_stores?user_id=${userId}&address_id=${addressId}`, {
+    axios.get(`https://grocgenie.duckdns.org/user_stores?user_id=${userId}&address_id=${addressId}`, {
       headers: { Authorization: `Bearer ${token}` }
     }).then (res => {
       //console.log(res.data);
@@ -88,7 +88,7 @@ export default function DashboardPage() {
     }
 
     // fetch all user lists
-    axios.get(`http://54.176.186.232:8000/api/lists/user/${userId}`, {
+    axios.get(`https://grocgenie.duckdns.org/api/lists/user/${userId}`, {
       headers: { Authorization: `Bearer ${token}` }
     })
       .then(res => {
@@ -105,21 +105,21 @@ export default function DashboardPage() {
       });
 
     // fetch activity logs
-    axios.get(`http://54.176.186.232:8000/api/activity_log/${userId}`, {
+    axios.get(`https://grocgenie.duckdns.org/api/activity_log/${userId}`, {
       headers: { Authorization: `Bearer ${token}` }
     })
       .then(res => setActivityLog(res.data))
       .catch(err => console.error("Log fetch failed:", err));
 
     // fetch count of shared lists
-    axios.get(`http://54.176.186.232:8000/api/lists/shared/count/${userId}`, {
+    axios.get(`https://grocgenie.duckdns.org/api/lists/shared/count/${userId}`, {
       headers: { Authorization: `Bearer ${token}` }
     })
       .then(res => setSharedCount(res.data))
       .catch(err => console.error("Shared list count fetch failed:", err));
 
     // fetch user's saved addresses
-    axios.get(`http://54.176.186.232:8000/api/address/${userId}`, {
+    axios.get(`https://grocgenie.duckdns.org/api/address/${userId}`, {
       headers: { Authorization: `Bearer ${token}` }
     })
       .then(res => {
@@ -174,7 +174,7 @@ export default function DashboardPage() {
     /*const interval = setInterval(() => {
       navigator.geolocation.getCurrentPosition(async (position) => {
         try {
-          const res = await fetch("http://54.176.186.232:8000/location-check/", {
+          const res = await fetch("https://grocgenie.duckdns.org/location-check/", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
@@ -219,12 +219,12 @@ export default function DashboardPage() {
     for (let id of selectedIds) {
       try {
         // Mark as completed in DB
-        await axios.patch(`http://54.176.186.232:8000/api/lists/${id}/complete`, null, {
+        await axios.patch(`https://grocgenie.duckdns.org/api/lists/${id}/complete`, null, {
           headers: { Authorization: `Bearer ${token}` }
         });
         window.location.reload();
         // Log to activity table
-        await axios.post(`http://54.176.186.232:8000/activity_log/${userId}`, {
+        await axios.post(`https://grocgenie.duckdns.org/activity_log/${userId}`, {
           action: "Completed List",
           details: `"${lists.find(l => l.list_id === parseInt(id))?.list_name}" marked complete`,
           date: new Date().toISOString().slice(0, 10)
@@ -251,7 +251,7 @@ export default function DashboardPage() {
     if (!shareTarget.trim()) return;
 
     try {
-      await axios.post("http://54.176.186.232:8000/api/share", {
+      await axios.post("https://grocgenie.duckdns.org/api/share", {
         list_id: selectedListId,
         recipient_email: shareTarget
       });
@@ -338,7 +338,7 @@ export default function DashboardPage() {
 
   const promptBackendHandle = async () => {
     try {
-      const res = await fetch("http://54.176.186.232:8000/api/generate-ai-list", {
+      const res = await fetch("https://grocgenie.duckdns.org/api/generate-ai-list", {
         method: "POST",
         headers: {
           "Content-Type": "application/json"
@@ -383,7 +383,7 @@ export default function DashboardPage() {
   const updateListName = async (listId) => {
     const token = localStorage.getItem("jwtToken");
     try {
-      await axios.put(`http://54.176.186.232:8000/api/lists/${listId}/rename`, {
+      await axios.put(`https://grocgenie.duckdns.orgapi/lists/${listId}/rename`, {
         new_name: newListName
       }, {
         headers: { Authorization: `Bearer ${token}` }
@@ -414,7 +414,7 @@ export default function DashboardPage() {
 
     try {
       await Promise.all(selectedIds.map(id =>
-        axios.delete(`http://54.176.186.232:8000/api/lists/${id}`, {
+        axios.delete(`https://grocgenie.duckdns.org/api/lists/${id}`, {
           headers: { Authorization: `Bearer ${token}` }
         })
       ))

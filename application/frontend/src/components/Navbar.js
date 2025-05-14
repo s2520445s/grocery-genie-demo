@@ -42,11 +42,11 @@ function Navbar() {
         setError('');
         setIsSearching(true);
         try {
-            const geocodeResponse = await fetch(`http://54.176.186.232:8000/api/geocodeNotLoggedIn?zip_code=${zipcode}`);
+            const geocodeResponse = await fetch(`https://grocgenie.duckdns.org/api/geocodeNotLoggedIn?zip_code=${zipcode}`);
             if (!geocodeResponse.ok) throw new Error('Geocoding failed');
             const coordinates = await geocodeResponse.json();
             
-            const storeResponse = await fetch(`http://54.176.186.232:8000/api/storeSearchNotLoggedIn?latitude=${coordinates.latitude}&longitude=${coordinates.longitude}`);
+            const storeResponse = await fetch(`https://grocgenie.duckdns.org/api/storeSearchNotLoggedIn?latitude=${coordinates.latitude}&longitude=${coordinates.longitude}`);
             if (!storeResponse.ok) throw new Error('Store search failed');
             const data = await storeResponse.json();
             
