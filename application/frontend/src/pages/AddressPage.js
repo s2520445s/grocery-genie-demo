@@ -31,7 +31,7 @@ export default function AddressesPage() {
       setIsLoggedIn(loggedIn);
   
       if (loggedIn) {
-          setButtonValue("Go To DashBoard");
+          setButtonValue("Go To Lists");
       } else {
           setButtonValue("Save & Next");
       }
@@ -69,7 +69,7 @@ export default function AddressesPage() {
     const handleNextOrSave = () => {
         //console.log("this is the token " + token)
         if (isLoggedIn) {
-            navigate('/dashboard');
+            navigate('/list');
         }
         else
         {

@@ -7,7 +7,7 @@ import axios from 'axios';
 export default function ListPage() {
     const navigate = useNavigate();
     const {t} = useTranslation();
-    const [buttonValue] = useState(t('ListPage.nextButton'));
+    const [buttonValue] = useState(t('Go to Dashboard'));
 
     const [lists, setLists] = useState([
         {

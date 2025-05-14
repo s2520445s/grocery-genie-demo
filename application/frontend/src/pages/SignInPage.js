@@ -18,8 +18,8 @@ export default function SignInPage() {
     };
 
     try {
-      const response = await fetch("http://54.176.186.232:8000/api/signin", {
-        method: "POST",
+      const response = await fetch("https://grocgenie.duckdns.org/api/signin", {
+	      method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
       });
